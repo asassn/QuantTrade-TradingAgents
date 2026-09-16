@@ -1,0 +1,84 @@
+# QuantTrade compatibility: Stage 2A
+
+This additive package contains the exact Protocol 1.2 snapshot from QuantTrade
+`924b1f1fd160f27257552e2d546f4db5ca14a834`, plus structural, canonicalization,
+hashing, and semantic validation. `contracts/v1_2/manifest.json` pins the source
+identity and raw-byte SHA-256 of every contract artifact, including its newline.
+
+Install the optional `tradingagents[quanttrade]` extra to obtain `jsonschema`
+4.23.0 and `rfc8785` 0.1.4. These dependencies are not added to default runtime
+requirements. RFC 8785 and JSON Schema are delegated to those libraries.
+
+Import `quanttrade_compat` directly. Do not nest this package under
+`tradingagents`: upstream's initializer intentionally loads dotenv and initializes
+warning filters. Compatibility imports must not trigger that initializer or any
+graph/provider lifecycle. The package reads bundled resources through
+`importlib.resources`; it does not read another repository, fetch a remote
+schema, install QuantTrade, or use a submodule. JSON Schema reference retrieval
+is explicitly disabled, independently of later process-level network guards.
+
+## Validation interfaces
+
+- `verify_snapshot()` validates source identity, artifact set and raw digests.
+- `load_artifact(name)` checks the manifest before returning a fresh JSON value.
+- `parse_json()` rejects invalid UTF-8, duplicate members, floating-point or
+  non-finite numbers, unsafe integers, negative zero integers, and lone surrogates.
+- `canonical_bytes()` delegates serialization to RFC 8785 after domain checks.
+- `self_hash()`, `model_projection()`, `logical_run_projection()`, `interaction_id()`,
+  and `artifact_id()` implement only the contract's explicit exclusions/projections.
+- `validate_structure(document, kind)` checks exact Protocol 1.2 JSON Schema,
+  including normalized timestamp/decimal forms and fixed negative-authority flags.
+- `validate_request()` and `validate_response()` add semantic integrity,
+  correlation, evidence cutoff, policy, model, deployment and audit checks.
+
+The full validators require explicit evidence/prompt/redaction policy definitions
+and trusted build/runtime manifests as caller context. Golden fixture policies
+are test data, **not** production policy defaults. The request's expected engine
+values never substitute for independently supplied deployment metadata.
+
+Validation raises `ContractError` carrying a fail-safe status and fixed
+`rating = "REVIEW"`. Diagnostics never echo rejected values. This package does
+not construct an advisory, authorize a trade, synthesize a protocol response,
+start/kill a subprocess, or emit stdout. The framing/correlation helper raises
+`TransportError`; a future runner implements the specified exit/stdout behavior.
+
+Audit checks enforce canonical JSON, content bytes/digests, size/count bounds,
+unique occurrence IDs, contiguous sequences, typed/contextual references, template
+pinning, forbidden named envelopes, and sanitized-status rules. Identical content
+hashes are permitted for distinct occurrences. Per-interaction context limits use
+the exact UTF-8 RFC 8785 `RenderedPromptV1` byte count. Executed-vs-recorded
+coverage and authoritative identity helpers require independently supplied
+observations; a document cannot prove its own execution completeness or identity.
+Actual secret sanitization, provider capture, and process/network/filesystem
+isolation are future slices, not protections claimed by this contract package.
+
+The pinned semantic vectors use compact rule-specific inputs as well as complete
+fixtures. Tests call reusable validation functions for each rule, assert exact
+expected pass/fail/status outcomes, and allocate no megabyte-sized overflow data.
+
+## Validation
+
+From the fork root, with the optional libraries and existing dev tools available:
+
+```sh
+python -m pytest -q compat_tests
+python -m ruff check quanttrade_compat compat_tests
+```
+
+Compatibility tests are separate from upstream `tests/conftest.py`, whose
+autouse fixtures import the normal TradingAgents runtime. Upstream tests remain
+unchanged and can be run with the project's existing dependency environment.
+
+## Scope and limits
+
+Stage 2A changes no upstream Python module or CLI entry point. It includes no
+graph execution, analyst factory, frozen-data tool, mock/real LLM, market-data
+provider, memory/checkpoint/report lifecycle, stdin/stdout runner, broker, or
+execution capability. Default TradingAgents behavior remains separate.
+
+The Protocol 1.2 artifact scheme separates occurrence identity from content
+integrity. References resolve by deterministic `artifact_id` and must match kind,
+interaction, and node context; `content_sha256` covers only exact transferred bytes
+and may repeat. `max_context_bytes` is enforced independently for every canonical
+`RenderedPromptV1`; wrapper metadata and cumulative interaction bytes are excluded.
+This package validates the boundary but invokes no model or execution lifecycle.

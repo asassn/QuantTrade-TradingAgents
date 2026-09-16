@@ -1,0 +1,1421 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:quanttrade:advisory:v1.2:response",
+  "title": "AdvisoryResponseV1.2",
+  "description": "A strict Protocol 1.2 non-authorizing advisory with bounded sanitized audit artifacts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol_version",
+    "request_id",
+    "logical_run_id",
+    "attempt",
+    "evidence_bundle_id",
+    "request_sha256",
+    "status",
+    "advisory",
+    "provenance",
+    "runtime",
+    "audit",
+    "error",
+    "integrity"
+  ],
+  "properties": {
+    "protocol_version": {
+      "const": "1.2"
+    },
+    "request_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "logical_run_id": {
+      "$ref": "#/$defs/sha256"
+    },
+    "attempt": {
+      "$ref": "#/$defs/attempt"
+    },
+    "evidence_bundle_id": {
+      "$ref": "#/$defs/sha256"
+    },
+    "request_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "status": {
+      "$ref": "#/$defs/terminalStatus"
+    },
+    "advisory": {
+      "$ref": "#/$defs/advisory"
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    },
+    "runtime": {
+      "$ref": "#/$defs/runtime"
+    },
+    "error": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/errorObject"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "integrity": {
+      "$ref": "#/$defs/responseIntegrity"
+    },
+    "audit": {
+      "$ref": "#/$defs/audit"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "COMPLETED"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "advisory": {
+            "properties": {
+              "rating": {
+                "enum": [
+                  "Buy",
+                  "Overweight",
+                  "Hold",
+                  "Underweight",
+                  "Sell"
+                ]
+              }
+            }
+          },
+          "error": {
+            "type": "null"
+          },
+          "audit": {
+            "properties": {
+              "artifacts": {
+                "minItems": 1
+              }
+            }
+          },
+          "provenance": {
+            "properties": {
+              "prompt_records": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "advisory": {
+            "properties": {
+              "rating": {
+                "const": "REVIEW"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "FAILED",
+              "TIMED_OUT",
+              "INCOMPATIBLE",
+              "PROTOCOL_VIOLATION",
+              "POLICY_VIOLATION"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "error": {
+            "$ref": "#/$defs/errorObject"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "audit": {
+            "properties": {
+              "artifacts": {
+                "contains": {
+                  "properties": {
+                    "redaction_status": {
+                      "const": "sanitized"
+                    }
+                  },
+                  "required": [
+                    "redaction_status"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "artifacts"
+            ]
+          }
+        },
+        "required": [
+          "audit"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "POLICY_VIOLATION"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "gitCommit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "utcTimestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]*[1-9])?Z$"
+    },
+    "attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attempt_id",
+        "attempt_number"
+      ],
+      "properties": {
+        "attempt_id": {
+          "$ref": "#/$defs/sha256"
+        },
+        "attempt_number": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "terminalStatus": {
+      "enum": [
+        "COMPLETED",
+        "REVIEW",
+        "FAILED",
+        "TIMED_OUT",
+        "INCOMPATIBLE",
+        "PROTOCOL_VIOLATION",
+        "POLICY_VIOLATION"
+      ]
+    },
+    "reports": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "market_report": {
+          "type": "string",
+          "maxLength": 100000
+        },
+        "sentiment_report": {
+          "type": "string",
+          "maxLength": 100000
+        },
+        "news_report": {
+          "type": "string",
+          "maxLength": 100000
+        },
+        "fundamentals_report": {
+          "type": "string",
+          "maxLength": 100000
+        },
+        "investment_debate": {
+          "type": "string",
+          "maxLength": 100000
+        },
+        "research_plan": {
+          "type": "string",
+          "maxLength": 100000
+        },
+        "trader_proposal": {
+          "type": "string",
+          "maxLength": 100000
+        },
+        "risk_debate": {
+          "type": "string",
+          "maxLength": 100000
+        },
+        "portfolio_decision": {
+          "type": "string",
+          "maxLength": 100000
+        }
+      }
+    },
+    "advisory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rating",
+        "final_narrative",
+        "risk_commentary",
+        "reports",
+        "evidence_refs",
+        "warnings",
+        "trade_authorization",
+        "execution_permitted"
+      ],
+      "properties": {
+        "rating": {
+          "enum": [
+            "Buy",
+            "Overweight",
+            "Hold",
+            "Underweight",
+            "Sell",
+            "REVIEW"
+          ]
+        },
+        "final_narrative": {
+          "type": "string",
+          "maxLength": 100000
+        },
+        "risk_commentary": {
+          "type": "string",
+          "maxLength": 50000
+        },
+        "reports": {
+          "$ref": "#/$defs/reports"
+        },
+        "evidence_refs": {
+          "type": "array",
+          "maxItems": 1000,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/identifier"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "trade_authorization": {
+          "const": false
+        },
+        "execution_permitted": {
+          "const": false
+        }
+      }
+    },
+    "engineProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "engine_name",
+        "repository",
+        "commit",
+        "package_version",
+        "runtime_sha256",
+        "build_manifest_sha256"
+      ],
+      "properties": {
+        "engine_name": {
+          "const": "tradingagents"
+        },
+        "repository": {
+          "const": "https://github.com/asassn/QuantTrade-TradingAgents"
+        },
+        "commit": {
+          "$ref": "#/$defs/gitCommit"
+        },
+        "package_version": {
+          "$ref": "#/$defs/identifier"
+        },
+        "runtime_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "build_manifest_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "modelProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "requested_model",
+        "resolved_model",
+        "provider_fingerprint",
+        "configuration_sha256",
+        "model_topology",
+        "model_role_bindings"
+      ],
+      "properties": {
+        "provider": {
+          "$ref": "#/$defs/identifier"
+        },
+        "requested_model": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "resolved_model": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provider_fingerprint": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4096
+        },
+        "configuration_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "model_topology": {
+          "const": "single"
+        },
+        "model_role_bindings": {
+          "$ref": "#/$defs/modelRoleBindings"
+        }
+      }
+    },
+    "promptRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "interaction_id",
+        "node_name",
+        "template_artifact_id",
+        "rendered_prompt_artifact_id",
+        "visible_response_artifact_id"
+      ],
+      "properties": {
+        "interaction_id": {
+          "$ref": "#/$defs/sha256"
+        },
+        "node_name": {
+          "$ref": "#/$defs/identifier"
+        },
+        "template_artifact_id": {
+          "$ref": "#/$defs/sha256"
+        },
+        "rendered_prompt_artifact_id": {
+          "$ref": "#/$defs/sha256"
+        },
+        "visible_response_artifact_id": {
+          "$ref": "#/$defs/sha256"
+        }
+      },
+      "description": "Occurrence references resolve uniquely by artifact_id to the expected kind and matching interaction/node context. Tool node context comes from its associated prompt record."
+    },
+    "toolCall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tool_name",
+        "data_plane",
+        "evidence_refs",
+        "interaction_id",
+        "input_artifact_id",
+        "output_artifact_id"
+      ],
+      "properties": {
+        "tool_name": {
+          "$ref": "#/$defs/identifier"
+        },
+        "data_plane": {
+          "const": "frozen_evidence"
+        },
+        "evidence_refs": {
+          "type": "array",
+          "maxItems": 1000,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/identifier"
+          }
+        },
+        "interaction_id": {
+          "$ref": "#/$defs/sha256"
+        },
+        "input_artifact_id": {
+          "$ref": "#/$defs/sha256"
+        },
+        "output_artifact_id": {
+          "$ref": "#/$defs/sha256"
+        }
+      },
+      "description": "Occurrence references resolve uniquely by artifact_id to the expected kind and matching interaction/node context. Tool node context comes from its associated prompt record."
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "engine",
+        "model",
+        "analysis_policy_sha256",
+        "evidence_policy_sha256",
+        "prompt_bundle_sha256",
+        "prompt_records",
+        "tool_calls",
+        "external_data_call_count"
+      ],
+      "properties": {
+        "engine": {
+          "$ref": "#/$defs/engineProvenance"
+        },
+        "model": {
+          "$ref": "#/$defs/modelProvenance"
+        },
+        "analysis_policy_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "evidence_policy_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "prompt_bundle_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "prompt_records": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/promptRecord"
+          }
+        },
+        "tool_calls": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/toolCall"
+          }
+        },
+        "external_data_call_count": {
+          "const": 0
+        }
+      }
+    },
+    "tokenUsage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "input_tokens",
+        "output_tokens",
+        "total_tokens"
+      ],
+      "properties": {
+        "input_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "output_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "total_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "started_at",
+        "completed_at",
+        "duration_ms",
+        "token_usage"
+      ],
+      "properties": {
+        "started_at": {
+          "$ref": "#/$defs/utcTimestamp"
+        },
+        "completed_at": {
+          "$ref": "#/$defs/utcTimestamp"
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "token_usage": {
+          "$ref": "#/$defs/tokenUsage"
+        }
+      }
+    },
+    "errorObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message",
+        "retryable"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/identifier"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      }
+    },
+    "responseIntegrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "response_sha256"
+      ],
+      "properties": {
+        "response_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "modelRoleBindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "quick",
+        "deep"
+      ],
+      "properties": {
+        "quick": {
+          "const": "authoritative_model"
+        },
+        "deep": {
+          "const": "authoritative_model"
+        }
+      }
+    },
+    "auditArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "artifact_id is the deterministic occurrence identity projection; IDs are unique within a response. content_sha256 hashes exact transferred UTF-8 bytes and may repeat. Byte limits, capture ordering and typed/contextual references require semantic checks.",
+      "required": [
+        "artifact_id",
+        "sequence",
+        "interaction_id",
+        "node_name",
+        "kind",
+        "media_type",
+        "encoding",
+        "content",
+        "byte_length",
+        "content_sha256",
+        "redaction_status"
+      ],
+      "properties": {
+        "sequence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "interaction_id": {
+          "$ref": "#/$defs/sha256"
+        },
+        "node_name": {
+          "$ref": "#/$defs/identifier"
+        },
+        "kind": {
+          "enum": [
+            "engine_manifest",
+            "runtime_manifest",
+            "prompt_template",
+            "rendered_prompt",
+            "tool_input",
+            "tool_output",
+            "model_response"
+          ]
+        },
+        "media_type": {
+          "enum": [
+            "application/json",
+            "text/plain; charset=utf-8"
+          ]
+        },
+        "encoding": {
+          "const": "utf-8"
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 262144
+        },
+        "byte_length": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 262144
+        },
+        "content_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "redaction_status": {
+          "enum": [
+            "none",
+            "sanitized"
+          ]
+        },
+        "artifact_id": {
+          "$ref": "#/$defs/sha256"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "engine_manifest",
+                  "runtime_manifest",
+                  "prompt_template",
+                  "rendered_prompt",
+                  "tool_input"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "media_type": {
+                "const": "application/json"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format_version",
+        "redaction_policy_version",
+        "redaction_policy_sha256",
+        "artifacts"
+      ],
+      "properties": {
+        "format_version": {
+          "const": "1.1"
+        },
+        "redaction_policy_version": {
+          "$ref": "#/$defs/identifier"
+        },
+        "redaction_policy_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "artifacts": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/auditArtifact"
+          }
+        }
+      },
+      "description": "Every occurrence is transmitted inline and counted separately toward the 256-artifact and 8,388,608-byte total limits, including identical repeated content. Unique artifact IDs; content digests may repeat."
+    },
+    "engineBuildManifest": {
+      "title": "EngineBuildManifestV1",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manifest_version",
+        "engine_name",
+        "repository",
+        "commit",
+        "package_version",
+        "runtime_sha256"
+      ],
+      "properties": {
+        "manifest_version": {
+          "const": "1.0"
+        },
+        "engine_name": {
+          "const": "tradingagents"
+        },
+        "repository": {
+          "const": "https://github.com/asassn/QuantTrade-TradingAgents"
+        },
+        "commit": {
+          "$ref": "#/$defs/gitCommit"
+        },
+        "package_version": {
+          "$ref": "#/$defs/identifier"
+        },
+        "runtime_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "implementationVersion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "version": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "runtimeDistribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "version": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "runtimeManifest": {
+      "title": "RuntimeManifestV1",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manifest_version",
+        "python_implementation",
+        "python_version",
+        "platform",
+        "architecture",
+        "shim_version",
+        "canonicalization_implementation",
+        "schema_implementation",
+        "distributions"
+      ],
+      "properties": {
+        "manifest_version": {
+          "const": "1.0"
+        },
+        "python_implementation": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "python_version": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "platform": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "architecture": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "shim_version": {
+          "$ref": "#/$defs/identifier"
+        },
+        "canonicalization_implementation": {
+          "$ref": "#/$defs/implementationVersion"
+        },
+        "schema_implementation": {
+          "$ref": "#/$defs/implementationVersion"
+        },
+        "distributions": {
+          "type": "array",
+          "maxItems": 4096,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/runtimeDistribution"
+          }
+        }
+      }
+    },
+    "promptMessage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "content"
+      ],
+      "properties": {
+        "role": {
+          "enum": [
+            "system",
+            "developer",
+            "user",
+            "assistant",
+            "tool"
+          ]
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 262144
+        }
+      }
+    },
+    "boundToolDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "description",
+        "parameters"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/identifier"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "parameters": {
+          "type": "object"
+        }
+      }
+    },
+    "structuredSchemaReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_id",
+        "schema_sha256"
+      ],
+      "properties": {
+        "schema_id": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "schema_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "promptTemplateDefinition": {
+      "title": "PromptTemplateDefinitionV1",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_version",
+        "template_id",
+        "template_version",
+        "node_name",
+        "messages",
+        "bound_tools",
+        "structured_response_schemas"
+      ],
+      "properties": {
+        "artifact_version": {
+          "const": "1.0"
+        },
+        "node_name": {
+          "$ref": "#/$defs/identifier"
+        },
+        "messages": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/promptMessage"
+          }
+        },
+        "bound_tools": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/boundToolDefinition"
+          }
+        },
+        "structured_response_schemas": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/structuredSchemaReference"
+          }
+        },
+        "template_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "template_version": {
+          "$ref": "#/$defs/identifier"
+        }
+      }
+    },
+    "renderedPrompt": {
+      "title": "RenderedPromptV1",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_version",
+        "node_name",
+        "messages",
+        "bound_tools",
+        "structured_response_schemas"
+      ],
+      "properties": {
+        "artifact_version": {
+          "const": "1.0"
+        },
+        "node_name": {
+          "$ref": "#/$defs/identifier"
+        },
+        "messages": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/promptMessage"
+          }
+        },
+        "bound_tools": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/boundToolDefinition"
+          }
+        },
+        "structured_response_schemas": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/structuredSchemaReference"
+          }
+        }
+      }
+    },
+    "visibleToolCall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "arguments"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/identifier"
+        },
+        "arguments": {
+          "type": "object"
+        }
+      }
+    },
+    "modelResponse": {
+      "title": "VisibleModelResponseV1",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "content",
+        "tool_calls"
+      ],
+      "properties": {
+        "role": {
+          "const": "assistant"
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 262144
+        },
+        "tool_calls": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/visibleToolCall"
+          }
+        }
+      }
+    },
+    "toolInput": {
+      "title": "FrozenToolInputV1",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tool_name",
+        "arguments"
+      ],
+      "properties": {
+        "tool_name": {
+          "$ref": "#/$defs/identifier"
+        },
+        "arguments": {
+          "type": "object"
+        }
+      }
+    },
+    "toolOutput": {
+      "title": "FrozenToolOutputV1",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_refs",
+        "text"
+      ],
+      "properties": {
+        "evidence_refs": {
+          "type": "array",
+          "maxItems": 1000,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/identifier"
+          }
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 262144
+        }
+      }
+    },
+    "evidencePolicyDefinition": {
+      "title": "EvidencePolicyDefinitionV1",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy_version",
+        "allowed_kinds",
+        "analyst_kind_bindings",
+        "social_evidence_mode",
+        "external_data_access",
+        "omission_behavior"
+      ],
+      "properties": {
+        "policy_version": {
+          "$ref": "#/$defs/identifier"
+        },
+        "allowed_kinds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 9,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "market_snapshot",
+              "bar",
+              "scanner_metric",
+              "fundamental",
+              "share_supply",
+              "news",
+              "catalyst",
+              "regime",
+              "omission"
+            ]
+          }
+        },
+        "analyst_kind_bindings": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "market",
+            "sentiment",
+            "news",
+            "fundamentals"
+          ],
+          "properties": {
+            "market": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 9,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "market_snapshot",
+                  "bar",
+                  "scanner_metric",
+                  "fundamental",
+                  "share_supply",
+                  "news",
+                  "catalyst",
+                  "regime",
+                  "omission"
+                ]
+              }
+            },
+            "sentiment": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "news",
+                  "catalyst",
+                  "omission"
+                ]
+              }
+            },
+            "news": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 9,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "market_snapshot",
+                  "bar",
+                  "scanner_metric",
+                  "fundamental",
+                  "share_supply",
+                  "news",
+                  "catalyst",
+                  "regime",
+                  "omission"
+                ]
+              }
+            },
+            "fundamentals": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 9,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "market_snapshot",
+                  "bar",
+                  "scanner_metric",
+                  "fundamental",
+                  "share_supply",
+                  "news",
+                  "catalyst",
+                  "regime",
+                  "omission"
+                ]
+              }
+            }
+          }
+        },
+        "social_evidence_mode": {
+          "const": "omitted"
+        },
+        "external_data_access": {
+          "const": false
+        },
+        "omission_behavior": {
+          "const": "preserve"
+        }
+      }
+    },
+    "promptBundleEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "template_id",
+        "template_version",
+        "node_name",
+        "template_artifact_sha256"
+      ],
+      "properties": {
+        "template_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "template_version": {
+          "$ref": "#/$defs/identifier"
+        },
+        "node_name": {
+          "$ref": "#/$defs/identifier"
+        },
+        "template_artifact_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "promptBundleDefinition": {
+      "title": "PromptBundleDefinitionV1",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bundle_version",
+        "templates"
+      ],
+      "properties": {
+        "bundle_version": {
+          "$ref": "#/$defs/identifier"
+        },
+        "templates": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/promptBundleEntry"
+          }
+        }
+      }
+    },
+    "redactionPolicyDefinition": {
+      "title": "RedactionPolicyDefinitionV1",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy_version",
+        "capture_boundary",
+        "forbidden_fields",
+        "secret_action",
+        "sanitized_digest_scope"
+      ],
+      "properties": {
+        "policy_version": {
+          "$ref": "#/$defs/identifier"
+        },
+        "capture_boundary": {
+          "const": "provider_visible_allowlist"
+        },
+        "forbidden_fields": {
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 128,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "allOf": [
+            {
+              "contains": {
+                "const": "hidden_chain_of_thought"
+              }
+            },
+            {
+              "contains": {
+                "const": "hidden_reasoning"
+              }
+            },
+            {
+              "contains": {
+                "const": "encrypted_reasoning"
+              }
+            },
+            {
+              "contains": {
+                "const": "provider_internal_deliberation"
+              }
+            },
+            {
+              "contains": {
+                "const": "credentials"
+              }
+            },
+            {
+              "contains": {
+                "const": "authentication_headers"
+              }
+            },
+            {
+              "contains": {
+                "const": "environment_dumps"
+              }
+            }
+          ]
+        },
+        "secret_action": {
+          "const": "POLICY_VIOLATION"
+        },
+        "sanitized_digest_scope": {
+          "const": "transferred_utf8_bytes"
+        }
+      }
+    },
+    "artifactIdentity": {
+      "title": "ArtifactIdentityV1",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "request_sha256",
+        "sequence",
+        "interaction_id",
+        "node_name",
+        "kind"
+      ],
+      "properties": {
+        "protocol_version": {
+          "const": "1.2"
+        },
+        "request_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "interaction_id": {
+          "$ref": "#/$defs/sha256"
+        },
+        "node_name": {
+          "$ref": "#/$defs/identifier"
+        },
+        "kind": {
+          "enum": [
+            "engine_manifest",
+            "runtime_manifest",
+            "prompt_template",
+            "rendered_prompt",
+            "tool_input",
+            "tool_output",
+            "model_response"
+          ]
+        }
+      }
+    }
+  }
+}

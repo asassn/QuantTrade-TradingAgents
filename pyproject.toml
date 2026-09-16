@@ -34,6 +34,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+quanttrade = [
+    "jsonschema==4.23.0",
+    "rfc8785==0.1.4",
+]
 dev = [
     "ruff>=0.15",
     "pytest>=8.0",
@@ -49,10 +53,11 @@ bedrock = [
 tradingagents = "cli.main:app"
 
 [tool.setuptools.packages.find]
-include = ["tradingagents*", "cli*"]
+include = ["tradingagents*", "cli*", "quanttrade_compat*"]
 
 [tool.setuptools.package-data]
 cli = ["static/*"]
+quanttrade_compat = ["contracts/v1_2/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

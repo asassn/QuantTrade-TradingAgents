@@ -1,0 +1,25 @@
+{
+  "manifest_version": "1.0",
+  "source_repository": "https://github.com/asassn/QuantTrade",
+  "source_branch": "codex/tradingagents-stage1-protocol",
+  "source_commit": "924b1f1fd160f27257552e2d546f4db5ca14a834",
+  "protocol_version": "1.2",
+  "artifacts": {
+    "request.schema.json": {
+      "source_path": "schemas/advisory/v1.2/request.schema.json",
+      "sha256": "sha256:cf904cff12c8c3ddb4442301610a58c68b2cdd844198b678a75302a91750b42e"
+    },
+    "response.schema.json": {
+      "source_path": "schemas/advisory/v1.2/response.schema.json",
+      "sha256": "sha256:be9c521ccb4e5e35b29f0ae5c2bf35a07001be5aed52504268f5df6e7e5febce"
+    },
+    "canonicalization-vectors.json": {
+      "source_path": "schemas/advisory/v1.2/canonicalization-vectors.json",
+      "sha256": "sha256:8bddd1ca13edf564841a3de4c7b0c9b142b640fa525c243902e6d680b3868a8f"
+    },
+    "semantic-vectors.json": {
+      "source_path": "schemas/advisory/v1.2/semantic-vectors.json",
+      "sha256": "sha256:617ef17ce5f2be509dbf5816a62f727910f6cf8c049105f95c55a58287884988"
+    }
+  }
+}

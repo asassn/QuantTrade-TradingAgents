@@ -1,0 +1,1341 @@
+{
+  "specification": "QuantTrade advisory Protocol 1.2 canonicalization",
+  "version": "1.2",
+  "canonicalization": "RFC 8785",
+  "digest": "SHA-256",
+  "encoding": "UTF-8 without BOM or trailing newline",
+  "note": "Representative hash inputs are not necessarily complete wire-schema fixtures; complete fixtures are in semantic-vectors.json.",
+  "vectors": [
+    {
+      "name": "object-member-order",
+      "purpose": "",
+      "mode": "canonical_json",
+      "document": {
+        "z": 0,
+        "a": "alpha",
+        "m": true
+      },
+      "excluded_json_pointers": [],
+      "expected_canonical_utf8": "{\"a\":\"alpha\",\"m\":true,\"z\":0}",
+      "expected_byte_length": 28,
+      "expected_sha256": "sha256:9a46fcfbf826b5bd387fdb3019b13bb7fe64bb045d8131250c19a9fa8ca45214"
+    },
+    {
+      "name": "timestamp-and-decimal-string",
+      "purpose": "",
+      "mode": "canonical_json",
+      "document": {
+        "price": {
+          "data_type": "decimal",
+          "unit": "USD",
+          "value": "10.25"
+        },
+        "observed_at": "2026-09-15T14:30:00Z"
+      },
+      "excluded_json_pointers": [],
+      "expected_canonical_utf8": "{\"observed_at\":\"2026-09-15T14:30:00Z\",\"price\":{\"data_type\":\"decimal\",\"unit\":\"USD\",\"value\":\"10.25\"}}",
+      "expected_byte_length": 99,
+      "expected_sha256": "sha256:abda4a01288cbfe7fbb2ad463cd4116559a933020e74fd5c01786513c12fc4a4"
+    },
+    {
+      "name": "utf8-and-control-escaping",
+      "purpose": "",
+      "mode": "canonical_json",
+      "document": {
+        "note": "Line\n€",
+        "symbol": "QCLS"
+      },
+      "excluded_json_pointers": [],
+      "expected_canonical_utf8": "{\"note\":\"Line\\n€\",\"symbol\":\"QCLS\"}",
+      "expected_byte_length": 36,
+      "expected_sha256": "sha256:e339b6dd29f6ade3ef290f1d4eec7fa12bf9d3216a45a1cdd273af2cf4806c91"
+    },
+    {
+      "name": "bundle-self-hash-exclusion",
+      "purpose": "Evidence schema stays 1.0 inside Protocol 1.2.",
+      "mode": "canonical_json",
+      "document": {
+        "schema_version": "1.0",
+        "bundle_id": "sha256:f3095139a229320ae5af530c83e7ccbb7fc130f483a8e852d6930c37cb1f6f01",
+        "created_at": "2026-09-15T14:30:00Z",
+        "evidence_cutoff": "2026-09-15T14:30:00Z",
+        "currency": "USD",
+        "run_ids": {
+          "scanner": "scanner-1"
+        },
+        "policy_digests": {
+          "evidence": "sha256:8217fcc702856f2ac525f04c3999ee2c26952b77f198bae6a3f43c11f954d8a1"
+        },
+        "source_observation_ids": [
+          "observation-1",
+          "observation-social-omission"
+        ],
+        "items": [
+          {
+            "evidence_id": "ev-news-1",
+            "kind": "news",
+            "effective_at": "2026-09-15T14:00:00Z",
+            "observed_at": "2026-09-15T14:20:00Z",
+            "source": {
+              "name": "QuantTrade fixture",
+              "source_ref": "observation-1"
+            },
+            "facts": {
+              "headline_count": {
+                "data_type": "integer",
+                "value": 1,
+                "unit": "articles"
+              }
+            },
+            "text": "Frozen news is balanced.",
+            "omitted_reason": null
+          },
+          {
+            "evidence_id": "ev-social-omission",
+            "kind": "omission",
+            "effective_at": null,
+            "observed_at": "2026-09-15T14:30:00Z",
+            "source": {
+              "name": "QuantTrade policy",
+              "source_ref": "observation-social-omission"
+            },
+            "facts": {
+              "evidence_domain": {
+                "data_type": "string",
+                "value": "social"
+              }
+            },
+            "text": null,
+            "omitted_reason": "External social retrieval is unavailable in V1."
+          }
+        ]
+      },
+      "excluded_json_pointers": [
+        "/bundle_id"
+      ],
+      "expected_canonical_utf8": "{\"created_at\":\"2026-09-15T14:30:00Z\",\"currency\":\"USD\",\"evidence_cutoff\":\"2026-09-15T14:30:00Z\",\"items\":[{\"effective_at\":\"2026-09-15T14:00:00Z\",\"evidence_id\":\"ev-news-1\",\"facts\":{\"headline_count\":{\"data_type\":\"integer\",\"unit\":\"articles\",\"value\":1}},\"kind\":\"news\",\"observed_at\":\"2026-09-15T14:20:00Z\",\"omitted_reason\":null,\"source\":{\"name\":\"QuantTrade fixture\",\"source_ref\":\"observation-1\"},\"text\":\"Frozen news is balanced.\"},{\"effective_at\":null,\"evidence_id\":\"ev-social-omission\",\"facts\":{\"evidence_domain\":{\"data_type\":\"string\",\"value\":\"social\"}},\"kind\":\"omission\",\"observed_at\":\"2026-09-15T14:30:00Z\",\"omitted_reason\":\"External social retrieval is unavailable in V1.\",\"source\":{\"name\":\"QuantTrade policy\",\"source_ref\":\"observation-social-omission\"},\"text\":null}],\"policy_digests\":{\"evidence\":\"sha256:8217fcc702856f2ac525f04c3999ee2c26952b77f198bae6a3f43c11f954d8a1\"},\"run_ids\":{\"scanner\":\"scanner-1\"},\"schema_version\":\"1.0\",\"source_observation_ids\":[\"observation-1\",\"observation-social-omission\"]}",
+      "expected_byte_length": 999,
+      "expected_sha256": "sha256:f3095139a229320ae5af530c83e7ccbb7fc130f483a8e852d6930c37cb1f6f01"
+    },
+    {
+      "name": "request-1.2-self-hash-exclusion",
+      "purpose": "",
+      "mode": "canonical_json",
+      "document": {
+        "protocol_version": "1.2",
+        "request_id": "request-1",
+        "logical_run_id": "sha256:d61bfd8318ab4b86be233438012ec0576e3827a35a3dca1b396cdf36f9c70252",
+        "attempt": {
+          "attempt_id": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "attempt_number": 1
+        },
+        "created_at": "2026-09-15T14:30:01Z",
+        "candidate": {
+          "candidate_id": "candidate-1",
+          "instrument_id": "instrument-qcls",
+          "symbol": "QCLS",
+          "name": "Fixture Equity",
+          "exchange": "NASDAQ",
+          "asset_class": "us_equity",
+          "session_date": "2026-09-15",
+          "queue_position": 1,
+          "discovery_run_id": "discovery-1",
+          "hydration_run_id": "hydration-1",
+          "market_refresh_run_id": "refresh-1",
+          "readiness_run_id": "readiness-1",
+          "exact_queue_run_id": "queue-1",
+          "scanner_run_id": "scanner-1",
+          "scanner_evaluation_id": "evaluation-1"
+        },
+        "evidence_bundle": {
+          "schema_version": "1.0",
+          "bundle_id": "sha256:f3095139a229320ae5af530c83e7ccbb7fc130f483a8e852d6930c37cb1f6f01",
+          "created_at": "2026-09-15T14:30:00Z",
+          "evidence_cutoff": "2026-09-15T14:30:00Z",
+          "currency": "USD",
+          "run_ids": {
+            "scanner": "scanner-1"
+          },
+          "policy_digests": {
+            "evidence": "sha256:8217fcc702856f2ac525f04c3999ee2c26952b77f198bae6a3f43c11f954d8a1"
+          },
+          "source_observation_ids": [
+            "observation-1",
+            "observation-social-omission"
+          ],
+          "items": [
+            {
+              "evidence_id": "ev-news-1",
+              "kind": "news",
+              "effective_at": "2026-09-15T14:00:00Z",
+              "observed_at": "2026-09-15T14:20:00Z",
+              "source": {
+                "name": "QuantTrade fixture",
+                "source_ref": "observation-1"
+              },
+              "facts": {
+                "headline_count": {
+                  "data_type": "integer",
+                  "value": 1,
+                  "unit": "articles"
+                }
+              },
+              "text": "Frozen news is balanced.",
+              "omitted_reason": null
+            },
+            {
+              "evidence_id": "ev-social-omission",
+              "kind": "omission",
+              "effective_at": null,
+              "observed_at": "2026-09-15T14:30:00Z",
+              "source": {
+                "name": "QuantTrade policy",
+                "source_ref": "observation-social-omission"
+              },
+              "facts": {
+                "evidence_domain": {
+                  "data_type": "string",
+                  "value": "social"
+                }
+              },
+              "text": null,
+              "omitted_reason": "External social retrieval is unavailable in V1."
+            }
+          ]
+        },
+        "analysis_policy": {
+          "policy_version": "qt-analysis-v1",
+          "policy_sha256": "sha256:b14529c40c6508e44d395a78a405f513be674f7b6c88ae5eccfeb16bfb7314c4",
+          "evidence_policy_version": "qt-frozen-evidence-v1",
+          "evidence_policy_sha256": "sha256:8217fcc702856f2ac525f04c3999ee2c26952b77f198bae6a3f43c11f954d8a1",
+          "prompt_bundle_version": "qt-mock-prompts-v1",
+          "prompt_bundle_sha256": "sha256:0da618efe0605aba20636f93f97947a4ff94d33e62eb72f97610048ed9695abf",
+          "selected_analysts": [
+            "sentiment"
+          ],
+          "max_debate_rounds": 1,
+          "max_risk_rounds": 1,
+          "output_language": "English",
+          "max_context_bytes": 65536,
+          "max_evidence_items": 100
+        },
+        "engine_policy": {
+          "engine_name": "tradingagents",
+          "repository": "https://github.com/asassn/QuantTrade-TradingAgents",
+          "commit": "be952b8eccb49720509af544c6675233bc1f10d0",
+          "package_version": "0.4.0",
+          "runtime_sha256": "sha256:e37876ade62a9fc21bbba6c9cc375dcae379193ac158fc99b096b6c742b7853c",
+          "provider": "mock",
+          "requested_model": "qt-scripted-v1",
+          "resolved_model": "qt-scripted-v1",
+          "endpoint_class": "mock-no-network",
+          "temperature": "0",
+          "max_tokens": 2048,
+          "provider_parameters": {
+            "seed": 0
+          },
+          "build_manifest_sha256": "sha256:aa742d42a6780fab962073bcb0af2f8e5114d16b1399f78d28b23686dca92757",
+          "model_topology": "single",
+          "model_role_bindings": {
+            "quick": "authoritative_model",
+            "deep": "authoritative_model"
+          }
+        },
+        "experiment": {
+          "mode": "shadow",
+          "experiment_id": null,
+          "experiment_version": null,
+          "arm": "shadow",
+          "pair_id": null,
+          "assignment_policy_version": null,
+          "sample_index": 0
+        },
+        "constraints": {
+          "external_data_access": false,
+          "memory_read": false,
+          "memory_write": false,
+          "checkpoint_write": false,
+          "report_write": false,
+          "execution_tools": false,
+          "broker_access": false,
+          "account_credentials_present": false,
+          "allowed_data_tools": "frozen_bundle_only",
+          "allowed_network_egress": "llm_provider_only"
+        },
+        "integrity": {
+          "request_sha256": "sha256:e7311c4fb648b4bd0d85176aabbfb999d5bed529330969bb7720c9344142aaa0"
+        }
+      },
+      "excluded_json_pointers": [
+        "/integrity/request_sha256"
+      ],
+      "expected_canonical_utf8": "{\"analysis_policy\":{\"evidence_policy_sha256\":\"sha256:8217fcc702856f2ac525f04c3999ee2c26952b77f198bae6a3f43c11f954d8a1\",\"evidence_policy_version\":\"qt-frozen-evidence-v1\",\"max_context_bytes\":65536,\"max_debate_rounds\":1,\"max_evidence_items\":100,\"max_risk_rounds\":1,\"output_language\":\"English\",\"policy_sha256\":\"sha256:b14529c40c6508e44d395a78a405f513be674f7b6c88ae5eccfeb16bfb7314c4\",\"policy_version\":\"qt-analysis-v1\",\"prompt_bundle_sha256\":\"sha256:0da618efe0605aba20636f93f97947a4ff94d33e62eb72f97610048ed9695abf\",\"prompt_bundle_version\":\"qt-mock-prompts-v1\",\"selected_analysts\":[\"sentiment\"]},\"attempt\":{\"attempt_id\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"attempt_number\":1},\"candidate\":{\"asset_class\":\"us_equity\",\"candidate_id\":\"candidate-1\",\"discovery_run_id\":\"discovery-1\",\"exact_queue_run_id\":\"queue-1\",\"exchange\":\"NASDAQ\",\"hydration_run_id\":\"hydration-1\",\"instrument_id\":\"instrument-qcls\",\"market_refresh_run_id\":\"refresh-1\",\"name\":\"Fixture Equity\",\"queue_position\":1,\"readiness_run_id\":\"readiness-1\",\"scanner_evaluation_id\":\"evaluation-1\",\"scanner_run_id\":\"scanner-1\",\"session_date\":\"2026-09-15\",\"symbol\":\"QCLS\"},\"constraints\":{\"account_credentials_present\":false,\"allowed_data_tools\":\"frozen_bundle_only\",\"allowed_network_egress\":\"llm_provider_only\",\"broker_access\":false,\"checkpoint_write\":false,\"execution_tools\":false,\"external_data_access\":false,\"memory_read\":false,\"memory_write\":false,\"report_write\":false},\"created_at\":\"2026-09-15T14:30:01Z\",\"engine_policy\":{\"build_manifest_sha256\":\"sha256:aa742d42a6780fab962073bcb0af2f8e5114d16b1399f78d28b23686dca92757\",\"commit\":\"be952b8eccb49720509af544c6675233bc1f10d0\",\"endpoint_class\":\"mock-no-network\",\"engine_name\":\"tradingagents\",\"max_tokens\":2048,\"model_role_bindings\":{\"deep\":\"authoritative_model\",\"quick\":\"authoritative_model\"},\"model_topology\":\"single\",\"package_version\":\"0.4.0\",\"provider\":\"mock\",\"provider_parameters\":{\"seed\":0},\"repository\":\"https://github.com/asassn/QuantTrade-TradingAgents\",\"requested_model\":\"qt-scripted-v1\",\"resolved_model\":\"qt-scripted-v1\",\"runtime_sha256\":\"sha256:e37876ade62a9fc21bbba6c9cc375dcae379193ac158fc99b096b6c742b7853c\",\"temperature\":\"0\"},\"evidence_bundle\":{\"bundle_id\":\"sha256:f3095139a229320ae5af530c83e7ccbb7fc130f483a8e852d6930c37cb1f6f01\",\"created_at\":\"2026-09-15T14:30:00Z\",\"currency\":\"USD\",\"evidence_cutoff\":\"2026-09-15T14:30:00Z\",\"items\":[{\"effective_at\":\"2026-09-15T14:00:00Z\",\"evidence_id\":\"ev-news-1\",\"facts\":{\"headline_count\":{\"data_type\":\"integer\",\"unit\":\"articles\",\"value\":1}},\"kind\":\"news\",\"observed_at\":\"2026-09-15T14:20:00Z\",\"omitted_reason\":null,\"source\":{\"name\":\"QuantTrade fixture\",\"source_ref\":\"observation-1\"},\"text\":\"Frozen news is balanced.\"},{\"effective_at\":null,\"evidence_id\":\"ev-social-omission\",\"facts\":{\"evidence_domain\":{\"data_type\":\"string\",\"value\":\"social\"}},\"kind\":\"omission\",\"observed_at\":\"2026-09-15T14:30:00Z\",\"omitted_reason\":\"External social retrieval is unavailable in V1.\",\"source\":{\"name\":\"QuantTrade policy\",\"source_ref\":\"observation-social-omission\"},\"text\":null}],\"policy_digests\":{\"evidence\":\"sha256:8217fcc702856f2ac525f04c3999ee2c26952b77f198bae6a3f43c11f954d8a1\"},\"run_ids\":{\"scanner\":\"scanner-1\"},\"schema_version\":\"1.0\",\"source_observation_ids\":[\"observation-1\",\"observation-social-omission\"]},\"experiment\":{\"arm\":\"shadow\",\"assignment_policy_version\":null,\"experiment_id\":null,\"experiment_version\":null,\"mode\":\"shadow\",\"pair_id\":null,\"sample_index\":0},\"integrity\":{},\"logical_run_id\":\"sha256:d61bfd8318ab4b86be233438012ec0576e3827a35a3dca1b396cdf36f9c70252\",\"protocol_version\":\"1.2\",\"request_id\":\"request-1\"}",
+      "expected_byte_length": 3589,
+      "expected_sha256": "sha256:e7311c4fb648b4bd0d85176aabbfb999d5bed529330969bb7720c9344142aaa0"
+    },
+    {
+      "name": "response-1.2-audit-self-hash-exclusion",
+      "purpose": "Transferred content and metadata remain inside the response hash.",
+      "mode": "canonical_json",
+      "document": {
+        "protocol_version": "1.2",
+        "request_id": "request-1",
+        "logical_run_id": "sha256:d61bfd8318ab4b86be233438012ec0576e3827a35a3dca1b396cdf36f9c70252",
+        "attempt": {
+          "attempt_id": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "attempt_number": 1
+        },
+        "evidence_bundle_id": "sha256:f3095139a229320ae5af530c83e7ccbb7fc130f483a8e852d6930c37cb1f6f01",
+        "request_sha256": "sha256:e7311c4fb648b4bd0d85176aabbfb999d5bed529330969bb7720c9344142aaa0",
+        "status": "COMPLETED",
+        "advisory": {
+          "rating": "Hold",
+          "final_narrative": "Rating: Hold. Frozen news is balanced; social evidence is omitted.",
+          "risk_commentary": "Commentary only; deterministic risk remains authoritative.",
+          "reports": {
+            "sentiment_report": "Social evidence is omitted; frozen news is balanced.",
+            "portfolio_decision": "Rating: Hold. Frozen news is balanced; social evidence is omitted."
+          },
+          "evidence_refs": [
+            "ev-news-1",
+            "ev-social-omission"
+          ],
+          "warnings": [
+            "SOCIAL_EVIDENCE_OMITTED"
+          ],
+          "trade_authorization": false,
+          "execution_permitted": false
+        },
+        "provenance": {
+          "engine": {
+            "engine_name": "tradingagents",
+            "repository": "https://github.com/asassn/QuantTrade-TradingAgents",
+            "commit": "be952b8eccb49720509af544c6675233bc1f10d0",
+            "package_version": "0.4.0",
+            "runtime_sha256": "sha256:e37876ade62a9fc21bbba6c9cc375dcae379193ac158fc99b096b6c742b7853c",
+            "build_manifest_sha256": "sha256:aa742d42a6780fab962073bcb0af2f8e5114d16b1399f78d28b23686dca92757"
+          },
+          "model": {
+            "provider": "mock",
+            "requested_model": "qt-scripted-v1",
+            "resolved_model": "qt-scripted-v1",
+            "provider_fingerprint": null,
+            "configuration_sha256": "sha256:ec4da760e51011f346c494e7fdcc8c0632949e59b9d60f8a68f30677422be01a",
+            "model_topology": "single",
+            "model_role_bindings": {
+              "quick": "authoritative_model",
+              "deep": "authoritative_model"
+            }
+          },
+          "analysis_policy_sha256": "sha256:b14529c40c6508e44d395a78a405f513be674f7b6c88ae5eccfeb16bfb7314c4",
+          "evidence_policy_sha256": "sha256:8217fcc702856f2ac525f04c3999ee2c26952b77f198bae6a3f43c11f954d8a1",
+          "prompt_bundle_sha256": "sha256:0da618efe0605aba20636f93f97947a4ff94d33e62eb72f97610048ed9695abf",
+          "prompt_records": [
+            {
+              "interaction_id": "sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178",
+              "node_name": "portfolio_manager",
+              "template_artifact_id": "sha256:7e38d53b153aeea41be36706078b8b8a54f4ae96b40e7ac607a238f78477a219",
+              "rendered_prompt_artifact_id": "sha256:dd6716fbf2e6ce5b24ff2fd8c16152595274660a0c237a2c68b18359ae0c2f5d",
+              "visible_response_artifact_id": "sha256:735f7260bf50aa700448221465f748fc9f5da4fbc9b3117d0eae0e1b42798c45"
+            }
+          ],
+          "tool_calls": [
+            {
+              "tool_name": "get_frozen_news_evidence",
+              "data_plane": "frozen_evidence",
+              "evidence_refs": [
+                "ev-news-1",
+                "ev-social-omission"
+              ],
+              "interaction_id": "sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178",
+              "input_artifact_id": "sha256:a6612a8a3acc3350822def802a6528aa0e00bb6eb57500db87a3828e5c777742",
+              "output_artifact_id": "sha256:fa52c5a52c67048179f80e8ad966d0b45eea9e0b3e44b79c207789b4505653d0"
+            }
+          ],
+          "external_data_call_count": 0
+        },
+        "runtime": {
+          "started_at": "2026-09-15T14:30:01Z",
+          "completed_at": "2026-09-15T14:30:02Z",
+          "duration_ms": 1000,
+          "token_usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "total_tokens": null
+          }
+        },
+        "audit": {
+          "format_version": "1.1",
+          "redaction_policy_version": "qt-audit-redaction-v1",
+          "redaction_policy_sha256": "sha256:f09271b924a3707a1aaefc5d5ffdc4d083a6495f2e39614296539badf79a7946",
+          "artifacts": [
+            {
+              "sequence": 0,
+              "interaction_id": "sha256:c24e18076ac1bf213c28fe9c5ccf5f41b48fe6ee78aaa0f12e89d5456bd8187f",
+              "node_name": "sidecar",
+              "kind": "engine_manifest",
+              "media_type": "application/json",
+              "encoding": "utf-8",
+              "content": "{\"commit\":\"be952b8eccb49720509af544c6675233bc1f10d0\",\"engine_name\":\"tradingagents\",\"manifest_version\":\"1.0\",\"package_version\":\"0.4.0\",\"repository\":\"https://github.com/asassn/QuantTrade-TradingAgents\",\"runtime_sha256\":\"sha256:e37876ade62a9fc21bbba6c9cc375dcae379193ac158fc99b096b6c742b7853c\"}",
+              "byte_length": 291,
+              "content_sha256": "sha256:aa742d42a6780fab962073bcb0af2f8e5114d16b1399f78d28b23686dca92757",
+              "redaction_status": "none",
+              "artifact_id": "sha256:e3526f9661647ac7b4a2f951bf72f9d9e0266b0c23938f22b86db2dc4a9ebc57"
+            },
+            {
+              "sequence": 1,
+              "interaction_id": "sha256:c24e18076ac1bf213c28fe9c5ccf5f41b48fe6ee78aaa0f12e89d5456bd8187f",
+              "node_name": "sidecar",
+              "kind": "runtime_manifest",
+              "media_type": "application/json",
+              "encoding": "utf-8",
+              "content": "{\"architecture\":\"arm64\",\"canonicalization_implementation\":{\"name\":\"rfc8785\",\"version\":\"0.1.4\"},\"distributions\":[{\"name\":\"jsonschema\",\"version\":\"4.23.0\"},{\"name\":\"rfc8785\",\"version\":\"0.1.4\"},{\"name\":\"tradingagents\",\"version\":\"0.4.0\"}],\"manifest_version\":\"1.0\",\"platform\":\"darwin\",\"python_implementation\":\"CPython\",\"python_version\":\"3.11.9\",\"schema_implementation\":{\"name\":\"jsonschema\",\"version\":\"4.23.0\"},\"shim_version\":\"qt-ta-mock-v1\"}",
+              "byte_length": 435,
+              "content_sha256": "sha256:e37876ade62a9fc21bbba6c9cc375dcae379193ac158fc99b096b6c742b7853c",
+              "redaction_status": "none",
+              "artifact_id": "sha256:83c9bec83985835942702ba945691f33b8cd4e8db23c5fb13c25d4f8441be38d"
+            },
+            {
+              "sequence": 2,
+              "interaction_id": "sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178",
+              "node_name": "portfolio_manager",
+              "kind": "prompt_template",
+              "media_type": "application/json",
+              "encoding": "utf-8",
+              "content": "{\"artifact_version\":\"1.0\",\"bound_tools\":[],\"messages\":[{\"content\":\"Use only frozen evidence for {{symbol}}.\",\"role\":\"system\"},{\"content\":\"{{evidence}}\",\"role\":\"user\"}],\"node_name\":\"portfolio_manager\",\"structured_response_schemas\":[],\"template_id\":\"qt-frozen-analysis\",\"template_version\":\"1.0\"}",
+              "byte_length": 293,
+              "content_sha256": "sha256:cbc016fabea8d006451336eeba2eb9d96c38158e81b7a43686dd7b51de1063e4",
+              "redaction_status": "none",
+              "artifact_id": "sha256:7e38d53b153aeea41be36706078b8b8a54f4ae96b40e7ac607a238f78477a219"
+            },
+            {
+              "sequence": 3,
+              "interaction_id": "sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178",
+              "node_name": "portfolio_manager",
+              "kind": "rendered_prompt",
+              "media_type": "application/json",
+              "encoding": "utf-8",
+              "content": "{\"artifact_version\":\"1.0\",\"bound_tools\":[],\"messages\":[{\"content\":\"Use only frozen evidence for QCLS.\",\"role\":\"system\"},{\"content\":\"[ev-news-1] Frozen news is balanced; social evidence is omitted.\",\"role\":\"user\"}],\"node_name\":\"portfolio_manager\",\"structured_response_schemas\":[]}",
+              "byte_length": 279,
+              "content_sha256": "sha256:e7b5602e489b44002d588c0ce8b4c5f4e8d5deecb893cdee9f644a4fb8130ab7",
+              "redaction_status": "none",
+              "artifact_id": "sha256:dd6716fbf2e6ce5b24ff2fd8c16152595274660a0c237a2c68b18359ae0c2f5d"
+            },
+            {
+              "sequence": 4,
+              "interaction_id": "sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178",
+              "node_name": "portfolio_manager",
+              "kind": "tool_input",
+              "media_type": "application/json",
+              "encoding": "utf-8",
+              "content": "{\"arguments\":{},\"tool_name\":\"get_frozen_news_evidence\"}",
+              "byte_length": 55,
+              "content_sha256": "sha256:c9121bb7671dc789dd2a3b737519bb41b28a96355e1adb7056b965674915e00e",
+              "redaction_status": "none",
+              "artifact_id": "sha256:a6612a8a3acc3350822def802a6528aa0e00bb6eb57500db87a3828e5c777742"
+            },
+            {
+              "sequence": 5,
+              "interaction_id": "sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178",
+              "node_name": "portfolio_manager",
+              "kind": "tool_output",
+              "media_type": "application/json",
+              "encoding": "utf-8",
+              "content": "{\"evidence_refs\":[\"ev-news-1\",\"ev-social-omission\"],\"text\":\"Frozen news is balanced; social evidence is omitted.\"}",
+              "byte_length": 114,
+              "content_sha256": "sha256:dee8063da344f4638ab7da9361c994d3bcf72648d706d44fbc565cb511b9ee8a",
+              "redaction_status": "none",
+              "artifact_id": "sha256:fa52c5a52c67048179f80e8ad966d0b45eea9e0b3e44b79c207789b4505653d0"
+            },
+            {
+              "sequence": 6,
+              "interaction_id": "sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178",
+              "node_name": "portfolio_manager",
+              "kind": "model_response",
+              "media_type": "application/json",
+              "encoding": "utf-8",
+              "content": "{\"content\":\"Rating: Hold. Frozen news is balanced; social evidence is omitted.\",\"role\":\"assistant\",\"tool_calls\":[]}",
+              "byte_length": 115,
+              "content_sha256": "sha256:de0da4b8cb340b3b620e856822204ba8d5a603840f229a33bffdd2fa2420180e",
+              "redaction_status": "none",
+              "artifact_id": "sha256:735f7260bf50aa700448221465f748fc9f5da4fbc9b3117d0eae0e1b42798c45"
+            }
+          ]
+        },
+        "error": null,
+        "integrity": {
+          "response_sha256": "sha256:f0063d9370aad71eb5ea799b67269646bd965bd683c1951961057b23bc8c9125"
+        }
+      },
+      "excluded_json_pointers": [
+        "/integrity/response_sha256"
+      ],
+      "expected_canonical_utf8": "{\"advisory\":{\"evidence_refs\":[\"ev-news-1\",\"ev-social-omission\"],\"execution_permitted\":false,\"final_narrative\":\"Rating: Hold. Frozen news is balanced; social evidence is omitted.\",\"rating\":\"Hold\",\"reports\":{\"portfolio_decision\":\"Rating: Hold. Frozen news is balanced; social evidence is omitted.\",\"sentiment_report\":\"Social evidence is omitted; frozen news is balanced.\"},\"risk_commentary\":\"Commentary only; deterministic risk remains authoritative.\",\"trade_authorization\":false,\"warnings\":[\"SOCIAL_EVIDENCE_OMITTED\"]},\"attempt\":{\"attempt_id\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"attempt_number\":1},\"audit\":{\"artifacts\":[{\"artifact_id\":\"sha256:e3526f9661647ac7b4a2f951bf72f9d9e0266b0c23938f22b86db2dc4a9ebc57\",\"byte_length\":291,\"content\":\"{\\\"commit\\\":\\\"be952b8eccb49720509af544c6675233bc1f10d0\\\",\\\"engine_name\\\":\\\"tradingagents\\\",\\\"manifest_version\\\":\\\"1.0\\\",\\\"package_version\\\":\\\"0.4.0\\\",\\\"repository\\\":\\\"https://github.com/asassn/QuantTrade-TradingAgents\\\",\\\"runtime_sha256\\\":\\\"sha256:e37876ade62a9fc21bbba6c9cc375dcae379193ac158fc99b096b6c742b7853c\\\"}\",\"content_sha256\":\"sha256:aa742d42a6780fab962073bcb0af2f8e5114d16b1399f78d28b23686dca92757\",\"encoding\":\"utf-8\",\"interaction_id\":\"sha256:c24e18076ac1bf213c28fe9c5ccf5f41b48fe6ee78aaa0f12e89d5456bd8187f\",\"kind\":\"engine_manifest\",\"media_type\":\"application/json\",\"node_name\":\"sidecar\",\"redaction_status\":\"none\",\"sequence\":0},{\"artifact_id\":\"sha256:83c9bec83985835942702ba945691f33b8cd4e8db23c5fb13c25d4f8441be38d\",\"byte_length\":435,\"content\":\"{\\\"architecture\\\":\\\"arm64\\\",\\\"canonicalization_implementation\\\":{\\\"name\\\":\\\"rfc8785\\\",\\\"version\\\":\\\"0.1.4\\\"},\\\"distributions\\\":[{\\\"name\\\":\\\"jsonschema\\\",\\\"version\\\":\\\"4.23.0\\\"},{\\\"name\\\":\\\"rfc8785\\\",\\\"version\\\":\\\"0.1.4\\\"},{\\\"name\\\":\\\"tradingagents\\\",\\\"version\\\":\\\"0.4.0\\\"}],\\\"manifest_version\\\":\\\"1.0\\\",\\\"platform\\\":\\\"darwin\\\",\\\"python_implementation\\\":\\\"CPython\\\",\\\"python_version\\\":\\\"3.11.9\\\",\\\"schema_implementation\\\":{\\\"name\\\":\\\"jsonschema\\\",\\\"version\\\":\\\"4.23.0\\\"},\\\"shim_version\\\":\\\"qt-ta-mock-v1\\\"}\",\"content_sha256\":\"sha256:e37876ade62a9fc21bbba6c9cc375dcae379193ac158fc99b096b6c742b7853c\",\"encoding\":\"utf-8\",\"interaction_id\":\"sha256:c24e18076ac1bf213c28fe9c5ccf5f41b48fe6ee78aaa0f12e89d5456bd8187f\",\"kind\":\"runtime_manifest\",\"media_type\":\"application/json\",\"node_name\":\"sidecar\",\"redaction_status\":\"none\",\"sequence\":1},{\"artifact_id\":\"sha256:7e38d53b153aeea41be36706078b8b8a54f4ae96b40e7ac607a238f78477a219\",\"byte_length\":293,\"content\":\"{\\\"artifact_version\\\":\\\"1.0\\\",\\\"bound_tools\\\":[],\\\"messages\\\":[{\\\"content\\\":\\\"Use only frozen evidence for {{symbol}}.\\\",\\\"role\\\":\\\"system\\\"},{\\\"content\\\":\\\"{{evidence}}\\\",\\\"role\\\":\\\"user\\\"}],\\\"node_name\\\":\\\"portfolio_manager\\\",\\\"structured_response_schemas\\\":[],\\\"template_id\\\":\\\"qt-frozen-analysis\\\",\\\"template_version\\\":\\\"1.0\\\"}\",\"content_sha256\":\"sha256:cbc016fabea8d006451336eeba2eb9d96c38158e81b7a43686dd7b51de1063e4\",\"encoding\":\"utf-8\",\"interaction_id\":\"sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178\",\"kind\":\"prompt_template\",\"media_type\":\"application/json\",\"node_name\":\"portfolio_manager\",\"redaction_status\":\"none\",\"sequence\":2},{\"artifact_id\":\"sha256:dd6716fbf2e6ce5b24ff2fd8c16152595274660a0c237a2c68b18359ae0c2f5d\",\"byte_length\":279,\"content\":\"{\\\"artifact_version\\\":\\\"1.0\\\",\\\"bound_tools\\\":[],\\\"messages\\\":[{\\\"content\\\":\\\"Use only frozen evidence for QCLS.\\\",\\\"role\\\":\\\"system\\\"},{\\\"content\\\":\\\"[ev-news-1] Frozen news is balanced; social evidence is omitted.\\\",\\\"role\\\":\\\"user\\\"}],\\\"node_name\\\":\\\"portfolio_manager\\\",\\\"structured_response_schemas\\\":[]}\",\"content_sha256\":\"sha256:e7b5602e489b44002d588c0ce8b4c5f4e8d5deecb893cdee9f644a4fb8130ab7\",\"encoding\":\"utf-8\",\"interaction_id\":\"sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178\",\"kind\":\"rendered_prompt\",\"media_type\":\"application/json\",\"node_name\":\"portfolio_manager\",\"redaction_status\":\"none\",\"sequence\":3},{\"artifact_id\":\"sha256:a6612a8a3acc3350822def802a6528aa0e00bb6eb57500db87a3828e5c777742\",\"byte_length\":55,\"content\":\"{\\\"arguments\\\":{},\\\"tool_name\\\":\\\"get_frozen_news_evidence\\\"}\",\"content_sha256\":\"sha256:c9121bb7671dc789dd2a3b737519bb41b28a96355e1adb7056b965674915e00e\",\"encoding\":\"utf-8\",\"interaction_id\":\"sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178\",\"kind\":\"tool_input\",\"media_type\":\"application/json\",\"node_name\":\"portfolio_manager\",\"redaction_status\":\"none\",\"sequence\":4},{\"artifact_id\":\"sha256:fa52c5a52c67048179f80e8ad966d0b45eea9e0b3e44b79c207789b4505653d0\",\"byte_length\":114,\"content\":\"{\\\"evidence_refs\\\":[\\\"ev-news-1\\\",\\\"ev-social-omission\\\"],\\\"text\\\":\\\"Frozen news is balanced; social evidence is omitted.\\\"}\",\"content_sha256\":\"sha256:dee8063da344f4638ab7da9361c994d3bcf72648d706d44fbc565cb511b9ee8a\",\"encoding\":\"utf-8\",\"interaction_id\":\"sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178\",\"kind\":\"tool_output\",\"media_type\":\"application/json\",\"node_name\":\"portfolio_manager\",\"redaction_status\":\"none\",\"sequence\":5},{\"artifact_id\":\"sha256:735f7260bf50aa700448221465f748fc9f5da4fbc9b3117d0eae0e1b42798c45\",\"byte_length\":115,\"content\":\"{\\\"content\\\":\\\"Rating: Hold. Frozen news is balanced; social evidence is omitted.\\\",\\\"role\\\":\\\"assistant\\\",\\\"tool_calls\\\":[]}\",\"content_sha256\":\"sha256:de0da4b8cb340b3b620e856822204ba8d5a603840f229a33bffdd2fa2420180e\",\"encoding\":\"utf-8\",\"interaction_id\":\"sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178\",\"kind\":\"model_response\",\"media_type\":\"application/json\",\"node_name\":\"portfolio_manager\",\"redaction_status\":\"none\",\"sequence\":6}],\"format_version\":\"1.1\",\"redaction_policy_sha256\":\"sha256:f09271b924a3707a1aaefc5d5ffdc4d083a6495f2e39614296539badf79a7946\",\"redaction_policy_version\":\"qt-audit-redaction-v1\"},\"error\":null,\"evidence_bundle_id\":\"sha256:f3095139a229320ae5af530c83e7ccbb7fc130f483a8e852d6930c37cb1f6f01\",\"integrity\":{},\"logical_run_id\":\"sha256:d61bfd8318ab4b86be233438012ec0576e3827a35a3dca1b396cdf36f9c70252\",\"protocol_version\":\"1.2\",\"provenance\":{\"analysis_policy_sha256\":\"sha256:b14529c40c6508e44d395a78a405f513be674f7b6c88ae5eccfeb16bfb7314c4\",\"engine\":{\"build_manifest_sha256\":\"sha256:aa742d42a6780fab962073bcb0af2f8e5114d16b1399f78d28b23686dca92757\",\"commit\":\"be952b8eccb49720509af544c6675233bc1f10d0\",\"engine_name\":\"tradingagents\",\"package_version\":\"0.4.0\",\"repository\":\"https://github.com/asassn/QuantTrade-TradingAgents\",\"runtime_sha256\":\"sha256:e37876ade62a9fc21bbba6c9cc375dcae379193ac158fc99b096b6c742b7853c\"},\"evidence_policy_sha256\":\"sha256:8217fcc702856f2ac525f04c3999ee2c26952b77f198bae6a3f43c11f954d8a1\",\"external_data_call_count\":0,\"model\":{\"configuration_sha256\":\"sha256:ec4da760e51011f346c494e7fdcc8c0632949e59b9d60f8a68f30677422be01a\",\"model_role_bindings\":{\"deep\":\"authoritative_model\",\"quick\":\"authoritative_model\"},\"model_topology\":\"single\",\"provider\":\"mock\",\"provider_fingerprint\":null,\"requested_model\":\"qt-scripted-v1\",\"resolved_model\":\"qt-scripted-v1\"},\"prompt_bundle_sha256\":\"sha256:0da618efe0605aba20636f93f97947a4ff94d33e62eb72f97610048ed9695abf\",\"prompt_records\":[{\"interaction_id\":\"sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178\",\"node_name\":\"portfolio_manager\",\"rendered_prompt_artifact_id\":\"sha256:dd6716fbf2e6ce5b24ff2fd8c16152595274660a0c237a2c68b18359ae0c2f5d\",\"template_artifact_id\":\"sha256:7e38d53b153aeea41be36706078b8b8a54f4ae96b40e7ac607a238f78477a219\",\"visible_response_artifact_id\":\"sha256:735f7260bf50aa700448221465f748fc9f5da4fbc9b3117d0eae0e1b42798c45\"}],\"tool_calls\":[{\"data_plane\":\"frozen_evidence\",\"evidence_refs\":[\"ev-news-1\",\"ev-social-omission\"],\"input_artifact_id\":\"sha256:a6612a8a3acc3350822def802a6528aa0e00bb6eb57500db87a3828e5c777742\",\"interaction_id\":\"sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178\",\"output_artifact_id\":\"sha256:fa52c5a52c67048179f80e8ad966d0b45eea9e0b3e44b79c207789b4505653d0\",\"tool_name\":\"get_frozen_news_evidence\"}]},\"request_id\":\"request-1\",\"request_sha256\":\"sha256:e7311c4fb648b4bd0d85176aabbfb999d5bed529330969bb7720c9344142aaa0\",\"runtime\":{\"completed_at\":\"2026-09-15T14:30:02Z\",\"duration_ms\":1000,\"started_at\":\"2026-09-15T14:30:01Z\",\"token_usage\":{\"input_tokens\":null,\"output_tokens\":null,\"total_tokens\":null}},\"status\":\"COMPLETED\"}",
+      "expected_byte_length": 8194,
+      "expected_sha256": "sha256:f0063d9370aad71eb5ea799b67269646bd965bd683c1951961057b23bc8c9125"
+    },
+    {
+      "name": "engine-build-manifest",
+      "purpose": "",
+      "mode": "canonical_json",
+      "document": {
+        "manifest_version": "1.0",
+        "engine_name": "tradingagents",
+        "repository": "https://github.com/asassn/QuantTrade-TradingAgents",
+        "commit": "be952b8eccb49720509af544c6675233bc1f10d0",
+        "package_version": "0.4.0",
+        "runtime_sha256": "sha256:e37876ade62a9fc21bbba6c9cc375dcae379193ac158fc99b096b6c742b7853c"
+      },
+      "excluded_json_pointers": [],
+      "expected_canonical_utf8": "{\"commit\":\"be952b8eccb49720509af544c6675233bc1f10d0\",\"engine_name\":\"tradingagents\",\"manifest_version\":\"1.0\",\"package_version\":\"0.4.0\",\"repository\":\"https://github.com/asassn/QuantTrade-TradingAgents\",\"runtime_sha256\":\"sha256:e37876ade62a9fc21bbba6c9cc375dcae379193ac158fc99b096b6c742b7853c\"}",
+      "expected_byte_length": 291,
+      "expected_sha256": "sha256:aa742d42a6780fab962073bcb0af2f8e5114d16b1399f78d28b23686dca92757"
+    },
+    {
+      "name": "runtime-manifest-sorted-distributions",
+      "purpose": "",
+      "mode": "canonical_json",
+      "document": {
+        "manifest_version": "1.0",
+        "python_implementation": "CPython",
+        "python_version": "3.11.9",
+        "platform": "darwin",
+        "architecture": "arm64",
+        "shim_version": "qt-ta-mock-v1",
+        "canonicalization_implementation": {
+          "name": "rfc8785",
+          "version": "0.1.4"
+        },
+        "schema_implementation": {
+          "name": "jsonschema",
+          "version": "4.23.0"
+        },
+        "distributions": [
+          {
+            "name": "jsonschema",
+            "version": "4.23.0"
+          },
+          {
+            "name": "rfc8785",
+            "version": "0.1.4"
+          },
+          {
+            "name": "tradingagents",
+            "version": "0.4.0"
+          }
+        ]
+      },
+      "excluded_json_pointers": [],
+      "expected_canonical_utf8": "{\"architecture\":\"arm64\",\"canonicalization_implementation\":{\"name\":\"rfc8785\",\"version\":\"0.1.4\"},\"distributions\":[{\"name\":\"jsonschema\",\"version\":\"4.23.0\"},{\"name\":\"rfc8785\",\"version\":\"0.1.4\"},{\"name\":\"tradingagents\",\"version\":\"0.4.0\"}],\"manifest_version\":\"1.0\",\"platform\":\"darwin\",\"python_implementation\":\"CPython\",\"python_version\":\"3.11.9\",\"schema_implementation\":{\"name\":\"jsonschema\",\"version\":\"4.23.0\"},\"shim_version\":\"qt-ta-mock-v1\"}",
+      "expected_byte_length": 435,
+      "expected_sha256": "sha256:e37876ade62a9fc21bbba6c9cc375dcae379193ac158fc99b096b6c742b7853c"
+    },
+    {
+      "name": "analysis-policy-self-hash-exclusion",
+      "purpose": "",
+      "mode": "canonical_json",
+      "document": {
+        "policy_version": "qt-analysis-v1",
+        "policy_sha256": "sha256:b14529c40c6508e44d395a78a405f513be674f7b6c88ae5eccfeb16bfb7314c4",
+        "evidence_policy_version": "qt-frozen-evidence-v1",
+        "evidence_policy_sha256": "sha256:8217fcc702856f2ac525f04c3999ee2c26952b77f198bae6a3f43c11f954d8a1",
+        "prompt_bundle_version": "qt-mock-prompts-v1",
+        "prompt_bundle_sha256": "sha256:0da618efe0605aba20636f93f97947a4ff94d33e62eb72f97610048ed9695abf",
+        "selected_analysts": [
+          "sentiment"
+        ],
+        "max_debate_rounds": 1,
+        "max_risk_rounds": 1,
+        "output_language": "English",
+        "max_context_bytes": 65536,
+        "max_evidence_items": 100
+      },
+      "excluded_json_pointers": [
+        "/policy_sha256"
+      ],
+      "expected_canonical_utf8": "{\"evidence_policy_sha256\":\"sha256:8217fcc702856f2ac525f04c3999ee2c26952b77f198bae6a3f43c11f954d8a1\",\"evidence_policy_version\":\"qt-frozen-evidence-v1\",\"max_context_bytes\":65536,\"max_debate_rounds\":1,\"max_evidence_items\":100,\"max_risk_rounds\":1,\"output_language\":\"English\",\"policy_version\":\"qt-analysis-v1\",\"prompt_bundle_sha256\":\"sha256:0da618efe0605aba20636f93f97947a4ff94d33e62eb72f97610048ed9695abf\",\"prompt_bundle_version\":\"qt-mock-prompts-v1\",\"selected_analysts\":[\"sentiment\"]}",
+      "expected_byte_length": 481,
+      "expected_sha256": "sha256:b14529c40c6508e44d395a78a405f513be674f7b6c88ae5eccfeb16bfb7314c4"
+    },
+    {
+      "name": "authoritative-model-configuration-projection",
+      "purpose": "Exact model configuration projection; no role-specific override.",
+      "mode": "canonical_json",
+      "document": {
+        "provider": "mock",
+        "requested_model": "qt-scripted-v1",
+        "resolved_model": "qt-scripted-v1",
+        "endpoint_class": "mock-no-network",
+        "temperature": "0",
+        "max_tokens": 2048,
+        "provider_parameters": {
+          "seed": 0
+        },
+        "model_topology": "single",
+        "model_role_bindings": {
+          "quick": "authoritative_model",
+          "deep": "authoritative_model"
+        }
+      },
+      "excluded_json_pointers": [],
+      "expected_canonical_utf8": "{\"endpoint_class\":\"mock-no-network\",\"max_tokens\":2048,\"model_role_bindings\":{\"deep\":\"authoritative_model\",\"quick\":\"authoritative_model\"},\"model_topology\":\"single\",\"provider\":\"mock\",\"provider_parameters\":{\"seed\":0},\"requested_model\":\"qt-scripted-v1\",\"resolved_model\":\"qt-scripted-v1\",\"temperature\":\"0\"}",
+      "expected_byte_length": 301,
+      "expected_sha256": "sha256:ec4da760e51011f346c494e7fdcc8c0632949e59b9d60f8a68f30677422be01a"
+    },
+    {
+      "name": "logical-run-identity-projection",
+      "purpose": "Exact projection excludes request, attempt, and creation identities.",
+      "mode": "canonical_json",
+      "document": {
+        "protocol_version": "1.2",
+        "candidate": {
+          "candidate_id": "candidate-1",
+          "instrument_id": "instrument-qcls",
+          "symbol": "QCLS",
+          "name": "Fixture Equity",
+          "exchange": "NASDAQ",
+          "asset_class": "us_equity",
+          "session_date": "2026-09-15",
+          "queue_position": 1,
+          "discovery_run_id": "discovery-1",
+          "hydration_run_id": "hydration-1",
+          "market_refresh_run_id": "refresh-1",
+          "readiness_run_id": "readiness-1",
+          "exact_queue_run_id": "queue-1",
+          "scanner_run_id": "scanner-1",
+          "scanner_evaluation_id": "evaluation-1"
+        },
+        "evidence_bundle_id": "sha256:f3095139a229320ae5af530c83e7ccbb7fc130f483a8e852d6930c37cb1f6f01",
+        "evidence_cutoff": "2026-09-15T14:30:00Z",
+        "analysis_policy_sha256": "sha256:b14529c40c6508e44d395a78a405f513be674f7b6c88ae5eccfeb16bfb7314c4",
+        "evidence_policy_sha256": "sha256:8217fcc702856f2ac525f04c3999ee2c26952b77f198bae6a3f43c11f954d8a1",
+        "prompt_bundle_sha256": "sha256:0da618efe0605aba20636f93f97947a4ff94d33e62eb72f97610048ed9695abf",
+        "engine_policy": {
+          "engine_name": "tradingagents",
+          "repository": "https://github.com/asassn/QuantTrade-TradingAgents",
+          "commit": "be952b8eccb49720509af544c6675233bc1f10d0",
+          "package_version": "0.4.0",
+          "runtime_sha256": "sha256:e37876ade62a9fc21bbba6c9cc375dcae379193ac158fc99b096b6c742b7853c",
+          "provider": "mock",
+          "requested_model": "qt-scripted-v1",
+          "resolved_model": "qt-scripted-v1",
+          "endpoint_class": "mock-no-network",
+          "temperature": "0",
+          "max_tokens": 2048,
+          "provider_parameters": {
+            "seed": 0
+          },
+          "build_manifest_sha256": "sha256:aa742d42a6780fab962073bcb0af2f8e5114d16b1399f78d28b23686dca92757",
+          "model_topology": "single",
+          "model_role_bindings": {
+            "quick": "authoritative_model",
+            "deep": "authoritative_model"
+          }
+        },
+        "experiment": {
+          "mode": "shadow",
+          "experiment_id": null,
+          "experiment_version": null,
+          "arm": "shadow",
+          "pair_id": null,
+          "assignment_policy_version": null,
+          "sample_index": 0
+        },
+        "constraints": {
+          "external_data_access": false,
+          "memory_read": false,
+          "memory_write": false,
+          "checkpoint_write": false,
+          "report_write": false,
+          "execution_tools": false,
+          "broker_access": false,
+          "account_credentials_present": false,
+          "allowed_data_tools": "frozen_bundle_only",
+          "allowed_network_egress": "llm_provider_only"
+        }
+      },
+      "excluded_json_pointers": [],
+      "expected_canonical_utf8": "{\"analysis_policy_sha256\":\"sha256:b14529c40c6508e44d395a78a405f513be674f7b6c88ae5eccfeb16bfb7314c4\",\"candidate\":{\"asset_class\":\"us_equity\",\"candidate_id\":\"candidate-1\",\"discovery_run_id\":\"discovery-1\",\"exact_queue_run_id\":\"queue-1\",\"exchange\":\"NASDAQ\",\"hydration_run_id\":\"hydration-1\",\"instrument_id\":\"instrument-qcls\",\"market_refresh_run_id\":\"refresh-1\",\"name\":\"Fixture Equity\",\"queue_position\":1,\"readiness_run_id\":\"readiness-1\",\"scanner_evaluation_id\":\"evaluation-1\",\"scanner_run_id\":\"scanner-1\",\"session_date\":\"2026-09-15\",\"symbol\":\"QCLS\"},\"constraints\":{\"account_credentials_present\":false,\"allowed_data_tools\":\"frozen_bundle_only\",\"allowed_network_egress\":\"llm_provider_only\",\"broker_access\":false,\"checkpoint_write\":false,\"execution_tools\":false,\"external_data_access\":false,\"memory_read\":false,\"memory_write\":false,\"report_write\":false},\"engine_policy\":{\"build_manifest_sha256\":\"sha256:aa742d42a6780fab962073bcb0af2f8e5114d16b1399f78d28b23686dca92757\",\"commit\":\"be952b8eccb49720509af544c6675233bc1f10d0\",\"endpoint_class\":\"mock-no-network\",\"engine_name\":\"tradingagents\",\"max_tokens\":2048,\"model_role_bindings\":{\"deep\":\"authoritative_model\",\"quick\":\"authoritative_model\"},\"model_topology\":\"single\",\"package_version\":\"0.4.0\",\"provider\":\"mock\",\"provider_parameters\":{\"seed\":0},\"repository\":\"https://github.com/asassn/QuantTrade-TradingAgents\",\"requested_model\":\"qt-scripted-v1\",\"resolved_model\":\"qt-scripted-v1\",\"runtime_sha256\":\"sha256:e37876ade62a9fc21bbba6c9cc375dcae379193ac158fc99b096b6c742b7853c\",\"temperature\":\"0\"},\"evidence_bundle_id\":\"sha256:f3095139a229320ae5af530c83e7ccbb7fc130f483a8e852d6930c37cb1f6f01\",\"evidence_cutoff\":\"2026-09-15T14:30:00Z\",\"evidence_policy_sha256\":\"sha256:8217fcc702856f2ac525f04c3999ee2c26952b77f198bae6a3f43c11f954d8a1\",\"experiment\":{\"arm\":\"shadow\",\"assignment_policy_version\":null,\"experiment_id\":null,\"experiment_version\":null,\"mode\":\"shadow\",\"pair_id\":null,\"sample_index\":0},\"prompt_bundle_sha256\":\"sha256:0da618efe0605aba20636f93f97947a4ff94d33e62eb72f97610048ed9695abf\",\"protocol_version\":\"1.2\"}",
+      "expected_byte_length": 2041,
+      "expected_sha256": "sha256:d61bfd8318ab4b86be233438012ec0576e3827a35a3dca1b396cdf36f9c70252"
+    },
+    {
+      "name": "prompt-template-definition",
+      "purpose": "",
+      "mode": "canonical_json",
+      "document": {
+        "artifact_version": "1.0",
+        "template_id": "qt-frozen-analysis",
+        "template_version": "1.0",
+        "node_name": "portfolio_manager",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Use only frozen evidence for {{symbol}}."
+          },
+          {
+            "role": "user",
+            "content": "{{evidence}}"
+          }
+        ],
+        "bound_tools": [],
+        "structured_response_schemas": []
+      },
+      "excluded_json_pointers": [],
+      "expected_canonical_utf8": "{\"artifact_version\":\"1.0\",\"bound_tools\":[],\"messages\":[{\"content\":\"Use only frozen evidence for {{symbol}}.\",\"role\":\"system\"},{\"content\":\"{{evidence}}\",\"role\":\"user\"}],\"node_name\":\"portfolio_manager\",\"structured_response_schemas\":[],\"template_id\":\"qt-frozen-analysis\",\"template_version\":\"1.0\"}",
+      "expected_byte_length": 293,
+      "expected_sha256": "sha256:cbc016fabea8d006451336eeba2eb9d96c38158e81b7a43686dd7b51de1063e4"
+    },
+    {
+      "name": "rendered-prompt-definition",
+      "purpose": "",
+      "mode": "canonical_json",
+      "document": {
+        "artifact_version": "1.0",
+        "node_name": "portfolio_manager",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Use only frozen evidence for QCLS."
+          },
+          {
+            "role": "user",
+            "content": "[ev-news-1] Frozen news is balanced; social evidence is omitted."
+          }
+        ],
+        "bound_tools": [],
+        "structured_response_schemas": []
+      },
+      "excluded_json_pointers": [],
+      "expected_canonical_utf8": "{\"artifact_version\":\"1.0\",\"bound_tools\":[],\"messages\":[{\"content\":\"Use only frozen evidence for QCLS.\",\"role\":\"system\"},{\"content\":\"[ev-news-1] Frozen news is balanced; social evidence is omitted.\",\"role\":\"user\"}],\"node_name\":\"portfolio_manager\",\"structured_response_schemas\":[]}",
+      "expected_byte_length": 279,
+      "expected_sha256": "sha256:e7b5602e489b44002d588c0ce8b4c5f4e8d5deecb893cdee9f644a4fb8130ab7"
+    },
+    {
+      "name": "utf8-artifact-content",
+      "mode": "utf8_content",
+      "content": "Line\n€",
+      "expected_utf8_hex": "4c696e650ae282ac",
+      "expected_byte_length": 8,
+      "expected_sha256": "sha256:8dc2771409b065e1f6ae445c03551250c29d87eed29b1391c5e568652644b655",
+      "purpose": ""
+    },
+    {
+      "name": "sanitized-artifact-content",
+      "mode": "utf8_content",
+      "content": "Credential: [REDACTED]",
+      "expected_utf8_hex": "43726564656e7469616c3a205b52454441435445445d",
+      "expected_byte_length": 22,
+      "expected_sha256": "sha256:7e29220e6348c54f91aef67c7e0d66c44ddfbcebe5a9b820345dbb8c23f03001",
+      "purpose": ""
+    },
+    {
+      "name": "evidence-policy-definition",
+      "purpose": "",
+      "mode": "canonical_json",
+      "document": {
+        "policy_version": "qt-frozen-evidence-v1",
+        "allowed_kinds": [
+          "market_snapshot",
+          "bar",
+          "scanner_metric",
+          "fundamental",
+          "share_supply",
+          "news",
+          "catalyst",
+          "regime",
+          "omission"
+        ],
+        "analyst_kind_bindings": {
+          "market": [
+            "market_snapshot",
+            "bar",
+            "scanner_metric",
+            "omission"
+          ],
+          "sentiment": [
+            "news",
+            "catalyst",
+            "omission"
+          ],
+          "news": [
+            "news",
+            "catalyst",
+            "regime",
+            "omission"
+          ],
+          "fundamentals": [
+            "fundamental",
+            "share_supply",
+            "omission"
+          ]
+        },
+        "social_evidence_mode": "omitted",
+        "external_data_access": false,
+        "omission_behavior": "preserve"
+      },
+      "excluded_json_pointers": [],
+      "expected_canonical_utf8": "{\"allowed_kinds\":[\"market_snapshot\",\"bar\",\"scanner_metric\",\"fundamental\",\"share_supply\",\"news\",\"catalyst\",\"regime\",\"omission\"],\"analyst_kind_bindings\":{\"fundamentals\":[\"fundamental\",\"share_supply\",\"omission\"],\"market\":[\"market_snapshot\",\"bar\",\"scanner_metric\",\"omission\"],\"news\":[\"news\",\"catalyst\",\"regime\",\"omission\"],\"sentiment\":[\"news\",\"catalyst\",\"omission\"]},\"external_data_access\":false,\"omission_behavior\":\"preserve\",\"policy_version\":\"qt-frozen-evidence-v1\",\"social_evidence_mode\":\"omitted\"}",
+      "expected_byte_length": 497,
+      "expected_sha256": "sha256:8217fcc702856f2ac525f04c3999ee2c26952b77f198bae6a3f43c11f954d8a1"
+    },
+    {
+      "name": "prompt-bundle-definition",
+      "purpose": "",
+      "mode": "canonical_json",
+      "document": {
+        "bundle_version": "qt-mock-prompts-v1",
+        "templates": [
+          {
+            "template_id": "qt-frozen-analysis",
+            "template_version": "1.0",
+            "node_name": "portfolio_manager",
+            "template_artifact_sha256": "sha256:cbc016fabea8d006451336eeba2eb9d96c38158e81b7a43686dd7b51de1063e4"
+          }
+        ]
+      },
+      "excluded_json_pointers": [],
+      "expected_canonical_utf8": "{\"bundle_version\":\"qt-mock-prompts-v1\",\"templates\":[{\"node_name\":\"portfolio_manager\",\"template_artifact_sha256\":\"sha256:cbc016fabea8d006451336eeba2eb9d96c38158e81b7a43686dd7b51de1063e4\",\"template_id\":\"qt-frozen-analysis\",\"template_version\":\"1.0\"}]}",
+      "expected_byte_length": 248,
+      "expected_sha256": "sha256:0da618efe0605aba20636f93f97947a4ff94d33e62eb72f97610048ed9695abf"
+    },
+    {
+      "name": "redaction-policy-definition",
+      "purpose": "",
+      "mode": "canonical_json",
+      "document": {
+        "policy_version": "qt-audit-redaction-v1",
+        "capture_boundary": "provider_visible_allowlist",
+        "forbidden_fields": [
+          "hidden_chain_of_thought",
+          "hidden_reasoning",
+          "encrypted_reasoning",
+          "provider_internal_deliberation",
+          "credentials",
+          "authentication_headers",
+          "environment_dumps"
+        ],
+        "secret_action": "POLICY_VIOLATION",
+        "sanitized_digest_scope": "transferred_utf8_bytes"
+      },
+      "excluded_json_pointers": [],
+      "expected_canonical_utf8": "{\"capture_boundary\":\"provider_visible_allowlist\",\"forbidden_fields\":[\"hidden_chain_of_thought\",\"hidden_reasoning\",\"encrypted_reasoning\",\"provider_internal_deliberation\",\"credentials\",\"authentication_headers\",\"environment_dumps\"],\"policy_version\":\"qt-audit-redaction-v1\",\"sanitized_digest_scope\":\"transferred_utf8_bytes\",\"secret_action\":\"POLICY_VIOLATION\"}",
+      "expected_byte_length": 355,
+      "expected_sha256": "sha256:f09271b924a3707a1aaefc5d5ffdc4d083a6495f2e39614296539badf79a7946"
+    },
+    {
+      "name": "utf16-member-order",
+      "purpose": "RFC 8785 sorts member names by UTF-16 code units, not Unicode code points.",
+      "mode": "canonical_json",
+      "document": {
+        "": "private-use",
+        "😀": "supplementary"
+      },
+      "excluded_json_pointers": [],
+      "expected_canonical_utf8": "{\"😀\":\"supplementary\",\"\":\"private-use\"}",
+      "expected_byte_length": 44,
+      "expected_sha256": "sha256:f6976de069fbbbe5603efba61dea0f0f307733b0520f29a0708c088f34077408"
+    },
+    {
+      "name": "interaction-identity-projection",
+      "purpose": "Invocation index is zero-based and local to the stable node name.",
+      "mode": "canonical_json",
+      "document": {
+        "logical_run_id": "sha256:d61bfd8318ab4b86be233438012ec0576e3827a35a3dca1b396cdf36f9c70252",
+        "node_name": "portfolio_manager",
+        "invocation_index": 0
+      },
+      "excluded_json_pointers": [],
+      "expected_canonical_utf8": "{\"invocation_index\":0,\"logical_run_id\":\"sha256:d61bfd8318ab4b86be233438012ec0576e3827a35a3dca1b396cdf36f9c70252\",\"node_name\":\"portfolio_manager\"}",
+      "expected_byte_length": 145,
+      "expected_sha256": "sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178"
+    },
+    {
+      "name": "artifact-identity-projection",
+      "purpose": "Occurrence identity excludes content and content_sha256.",
+      "mode": "canonical_json",
+      "document": {
+        "protocol_version": "1.2",
+        "request_sha256": "sha256:e7311c4fb648b4bd0d85176aabbfb999d5bed529330969bb7720c9344142aaa0",
+        "sequence": 2,
+        "interaction_id": "sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178",
+        "node_name": "portfolio_manager",
+        "kind": "prompt_template"
+      },
+      "excluded_json_pointers": [],
+      "expected_canonical_utf8": "{\"interaction_id\":\"sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178\",\"kind\":\"prompt_template\",\"node_name\":\"portfolio_manager\",\"protocol_version\":\"1.2\",\"request_sha256\":\"sha256:e7311c4fb648b4bd0d85176aabbfb999d5bed529330969bb7720c9344142aaa0\",\"sequence\":2}",
+      "expected_byte_length": 278,
+      "expected_sha256": "sha256:7e38d53b153aeea41be36706078b8b8a54f4ae96b40e7ac607a238f78477a219"
+    },
+    {
+      "name": "artifact-identity-sequence-change",
+      "purpose": "Occurrence identity excludes content and content_sha256.",
+      "mode": "canonical_json",
+      "document": {
+        "protocol_version": "1.2",
+        "request_sha256": "sha256:e7311c4fb648b4bd0d85176aabbfb999d5bed529330969bb7720c9344142aaa0",
+        "sequence": 3,
+        "interaction_id": "sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178",
+        "node_name": "portfolio_manager",
+        "kind": "prompt_template"
+      },
+      "excluded_json_pointers": [],
+      "expected_canonical_utf8": "{\"interaction_id\":\"sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178\",\"kind\":\"prompt_template\",\"node_name\":\"portfolio_manager\",\"protocol_version\":\"1.2\",\"request_sha256\":\"sha256:e7311c4fb648b4bd0d85176aabbfb999d5bed529330969bb7720c9344142aaa0\",\"sequence\":3}",
+      "expected_byte_length": 278,
+      "expected_sha256": "sha256:7b60335f21124dec9ed1a48ce4bb2995e62ab45e67f77ffcebb60ea2e7fec33a"
+    },
+    {
+      "name": "artifact-identity-request-change",
+      "purpose": "Occurrence identity excludes content and content_sha256.",
+      "mode": "canonical_json",
+      "document": {
+        "protocol_version": "1.2",
+        "request_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 2,
+        "interaction_id": "sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178",
+        "node_name": "portfolio_manager",
+        "kind": "prompt_template"
+      },
+      "excluded_json_pointers": [],
+      "expected_canonical_utf8": "{\"interaction_id\":\"sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178\",\"kind\":\"prompt_template\",\"node_name\":\"portfolio_manager\",\"protocol_version\":\"1.2\",\"request_sha256\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"sequence\":2}",
+      "expected_byte_length": 278,
+      "expected_sha256": "sha256:b3a840cfc7120a6701dfa9ca4fe22cb8138197779ca74783869fd29d20fe7d21"
+    },
+    {
+      "name": "identical-content-tool-output-identity",
+      "purpose": "Occurrence identity excludes content and content_sha256.",
+      "mode": "canonical_json",
+      "document": {
+        "protocol_version": "1.2",
+        "request_sha256": "sha256:e7311c4fb648b4bd0d85176aabbfb999d5bed529330969bb7720c9344142aaa0",
+        "sequence": 7,
+        "interaction_id": "sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178",
+        "node_name": "portfolio_manager",
+        "kind": "tool_output"
+      },
+      "excluded_json_pointers": [],
+      "expected_canonical_utf8": "{\"interaction_id\":\"sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178\",\"kind\":\"tool_output\",\"node_name\":\"portfolio_manager\",\"protocol_version\":\"1.2\",\"request_sha256\":\"sha256:e7311c4fb648b4bd0d85176aabbfb999d5bed529330969bb7720c9344142aaa0\",\"sequence\":7}",
+      "expected_byte_length": 274,
+      "expected_sha256": "sha256:ae38d6a0cd95574689888bf96bb9c23245941f549b38dd7749a6738ec137fd27"
+    },
+    {
+      "name": "identical-content-model-response-identity",
+      "purpose": "Occurrence identity excludes content and content_sha256.",
+      "mode": "canonical_json",
+      "document": {
+        "protocol_version": "1.2",
+        "request_sha256": "sha256:e7311c4fb648b4bd0d85176aabbfb999d5bed529330969bb7720c9344142aaa0",
+        "sequence": 8,
+        "interaction_id": "sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178",
+        "node_name": "portfolio_manager",
+        "kind": "model_response"
+      },
+      "excluded_json_pointers": [],
+      "expected_canonical_utf8": "{\"interaction_id\":\"sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178\",\"kind\":\"model_response\",\"node_name\":\"portfolio_manager\",\"protocol_version\":\"1.2\",\"request_sha256\":\"sha256:e7311c4fb648b4bd0d85176aabbfb999d5bed529330969bb7720c9344142aaa0\",\"sequence\":8}",
+      "expected_byte_length": 277,
+      "expected_sha256": "sha256:8e07ef597039cdae6f694ad2d6a6de10655aa73b29f15c21f5300bdefbfac69e"
+    },
+    {
+      "name": "rendered-context-byte-measure",
+      "purpose": "Full canonical rendered object is the per-interaction context measure.",
+      "mode": "canonical_json",
+      "document": {
+        "artifact_version": "1.0",
+        "bound_tools": [],
+        "messages": [
+          {
+            "content": "Use only frozen evidence for QCLS.",
+            "role": "system"
+          },
+          {
+            "content": "[ev-news-1] Frozen news is balanced; social evidence is omitted.",
+            "role": "user"
+          }
+        ],
+        "node_name": "portfolio_manager",
+        "structured_response_schemas": []
+      },
+      "excluded_json_pointers": [],
+      "expected_canonical_utf8": "{\"artifact_version\":\"1.0\",\"bound_tools\":[],\"messages\":[{\"content\":\"Use only frozen evidence for QCLS.\",\"role\":\"system\"},{\"content\":\"[ev-news-1] Frozen news is balanced; social evidence is omitted.\",\"role\":\"user\"}],\"node_name\":\"portfolio_manager\",\"structured_response_schemas\":[]}",
+      "expected_byte_length": 279,
+      "expected_sha256": "sha256:e7b5602e489b44002d588c0ce8b4c5f4e8d5deecb893cdee9f644a4fb8130ab7"
+    },
+    {
+      "name": "rendered-context-utf8-and-escaping",
+      "purpose": "",
+      "mode": "canonical_json",
+      "document": {
+        "artifact_version": "1.0",
+        "bound_tools": [],
+        "messages": [
+          {
+            "role": "user",
+            "content": "Line\n€ \"quote\" \\ path"
+          }
+        ],
+        "node_name": "portfolio_manager",
+        "structured_response_schemas": []
+      },
+      "excluded_json_pointers": [],
+      "expected_canonical_utf8": "{\"artifact_version\":\"1.0\",\"bound_tools\":[],\"messages\":[{\"content\":\"Line\\n€ \\\"quote\\\" \\\\ path\",\"role\":\"user\"}],\"node_name\":\"portfolio_manager\",\"structured_response_schemas\":[]}",
+      "expected_byte_length": 177,
+      "expected_sha256": "sha256:38e2bf6ac136811743ed330cf89c793902cb25735605df825fa3388412c44685"
+    },
+    {
+      "name": "rendered-context-bound-tool-definitions",
+      "purpose": "",
+      "mode": "canonical_json",
+      "document": {
+        "artifact_version": "1.0",
+        "bound_tools": [
+          {
+            "name": "frozen_news",
+            "description": "Frozen evidence only",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        ],
+        "messages": [
+          {
+            "content": "Use only frozen evidence for QCLS.",
+            "role": "system"
+          },
+          {
+            "content": "[ev-news-1] Frozen news is balanced; social evidence is omitted.",
+            "role": "user"
+          }
+        ],
+        "node_name": "portfolio_manager",
+        "structured_response_schemas": []
+      },
+      "excluded_json_pointers": [],
+      "expected_canonical_utf8": "{\"artifact_version\":\"1.0\",\"bound_tools\":[{\"description\":\"Frozen evidence only\",\"name\":\"frozen_news\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"query\":{\"type\":\"string\"}},\"type\":\"object\"}}],\"messages\":[{\"content\":\"Use only frozen evidence for QCLS.\",\"role\":\"system\"},{\"content\":\"[ev-news-1] Frozen news is balanced; social evidence is omitted.\",\"role\":\"user\"}],\"node_name\":\"portfolio_manager\",\"structured_response_schemas\":[]}",
+      "expected_byte_length": 439,
+      "expected_sha256": "sha256:ecb63bcc2ad8f108fdaacff45027fe5ecb89c93ddc91ec3bb4f38ee45c0467de"
+    },
+    {
+      "name": "rendered-context-visible-history",
+      "purpose": "",
+      "mode": "canonical_json",
+      "document": {
+        "artifact_version": "1.0",
+        "bound_tools": [],
+        "messages": [
+          {
+            "content": "Use only frozen evidence for QCLS.",
+            "role": "system"
+          },
+          {
+            "content": "[ev-news-1] Frozen news is balanced; social evidence is omitted.",
+            "role": "user"
+          },
+          {
+            "role": "assistant",
+            "content": "Prior visible response."
+          },
+          {
+            "role": "tool",
+            "content": "Frozen tool result."
+          }
+        ],
+        "node_name": "portfolio_manager",
+        "structured_response_schemas": []
+      },
+      "excluded_json_pointers": [],
+      "expected_canonical_utf8": "{\"artifact_version\":\"1.0\",\"bound_tools\":[],\"messages\":[{\"content\":\"Use only frozen evidence for QCLS.\",\"role\":\"system\"},{\"content\":\"[ev-news-1] Frozen news is balanced; social evidence is omitted.\",\"role\":\"user\"},{\"content\":\"Prior visible response.\",\"role\":\"assistant\"},{\"content\":\"Frozen tool result.\",\"role\":\"tool\"}],\"node_name\":\"portfolio_manager\",\"structured_response_schemas\":[]}",
+      "expected_byte_length": 384,
+      "expected_sha256": "sha256:b7c06c1af0f9a3f98ad23e34c01865ed1796ec36c052041693687c827e573fc5"
+    },
+    {
+      "name": "repeated-content-response-self-hash",
+      "purpose": "Repeated content digests with distinct artifact IDs are valid.",
+      "mode": "canonical_json",
+      "document": {
+        "protocol_version": "1.2",
+        "request_id": "request-1",
+        "logical_run_id": "sha256:d61bfd8318ab4b86be233438012ec0576e3827a35a3dca1b396cdf36f9c70252",
+        "attempt": {
+          "attempt_id": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "attempt_number": 1
+        },
+        "evidence_bundle_id": "sha256:f3095139a229320ae5af530c83e7ccbb7fc130f483a8e852d6930c37cb1f6f01",
+        "request_sha256": "sha256:e7311c4fb648b4bd0d85176aabbfb999d5bed529330969bb7720c9344142aaa0",
+        "status": "COMPLETED",
+        "advisory": {
+          "rating": "Hold",
+          "final_narrative": "Rating: Hold. Frozen news is balanced; social evidence is omitted.",
+          "risk_commentary": "Commentary only; deterministic risk remains authoritative.",
+          "reports": {
+            "sentiment_report": "Social evidence is omitted; frozen news is balanced.",
+            "portfolio_decision": "Rating: Hold. Frozen news is balanced; social evidence is omitted."
+          },
+          "evidence_refs": [
+            "ev-news-1",
+            "ev-social-omission"
+          ],
+          "warnings": [
+            "SOCIAL_EVIDENCE_OMITTED"
+          ],
+          "trade_authorization": false,
+          "execution_permitted": false
+        },
+        "provenance": {
+          "engine": {
+            "engine_name": "tradingagents",
+            "repository": "https://github.com/asassn/QuantTrade-TradingAgents",
+            "commit": "be952b8eccb49720509af544c6675233bc1f10d0",
+            "package_version": "0.4.0",
+            "runtime_sha256": "sha256:e37876ade62a9fc21bbba6c9cc375dcae379193ac158fc99b096b6c742b7853c",
+            "build_manifest_sha256": "sha256:aa742d42a6780fab962073bcb0af2f8e5114d16b1399f78d28b23686dca92757"
+          },
+          "model": {
+            "provider": "mock",
+            "requested_model": "qt-scripted-v1",
+            "resolved_model": "qt-scripted-v1",
+            "provider_fingerprint": null,
+            "configuration_sha256": "sha256:ec4da760e51011f346c494e7fdcc8c0632949e59b9d60f8a68f30677422be01a",
+            "model_topology": "single",
+            "model_role_bindings": {
+              "quick": "authoritative_model",
+              "deep": "authoritative_model"
+            }
+          },
+          "analysis_policy_sha256": "sha256:b14529c40c6508e44d395a78a405f513be674f7b6c88ae5eccfeb16bfb7314c4",
+          "evidence_policy_sha256": "sha256:8217fcc702856f2ac525f04c3999ee2c26952b77f198bae6a3f43c11f954d8a1",
+          "prompt_bundle_sha256": "sha256:0da618efe0605aba20636f93f97947a4ff94d33e62eb72f97610048ed9695abf",
+          "prompt_records": [
+            {
+              "interaction_id": "sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178",
+              "node_name": "portfolio_manager",
+              "template_artifact_id": "sha256:7e38d53b153aeea41be36706078b8b8a54f4ae96b40e7ac607a238f78477a219",
+              "rendered_prompt_artifact_id": "sha256:dd6716fbf2e6ce5b24ff2fd8c16152595274660a0c237a2c68b18359ae0c2f5d",
+              "visible_response_artifact_id": "sha256:735f7260bf50aa700448221465f748fc9f5da4fbc9b3117d0eae0e1b42798c45"
+            },
+            {
+              "interaction_id": "sha256:cc0fb532479064da58beda262dc8e4b9c4d6d8dc7f1acb1bcf2be9484203979a",
+              "node_name": "portfolio_manager",
+              "template_artifact_id": "sha256:0236905ad884de2f513442b42ec5ff85b7eae73c67e331d2c58dbbf941cd26fd",
+              "rendered_prompt_artifact_id": "sha256:8f9878a246ff84d819c0429808c515ac65a4537412036ef0f021668298732928",
+              "visible_response_artifact_id": "sha256:1935c720a5bc24f529bba05386524af37e6ea49a04cb9e4a2e24324831c64878"
+            }
+          ],
+          "tool_calls": [
+            {
+              "tool_name": "get_frozen_news_evidence",
+              "data_plane": "frozen_evidence",
+              "evidence_refs": [
+                "ev-news-1",
+                "ev-social-omission"
+              ],
+              "interaction_id": "sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178",
+              "input_artifact_id": "sha256:a6612a8a3acc3350822def802a6528aa0e00bb6eb57500db87a3828e5c777742",
+              "output_artifact_id": "sha256:fa52c5a52c67048179f80e8ad966d0b45eea9e0b3e44b79c207789b4505653d0"
+            },
+            {
+              "tool_name": "get_frozen_news_evidence",
+              "data_plane": "frozen_evidence",
+              "evidence_refs": [
+                "ev-news-1",
+                "ev-social-omission"
+              ],
+              "interaction_id": "sha256:cc0fb532479064da58beda262dc8e4b9c4d6d8dc7f1acb1bcf2be9484203979a",
+              "input_artifact_id": "sha256:02b5bf56b0f8cd6684ffb4635c00e449c0e625d277979e5bc8366b662c4defbf",
+              "output_artifact_id": "sha256:3f30ecf86a5cf6c0718ca7f851d53dd03a204f10d548c036aa0981af0697f4ae"
+            }
+          ],
+          "external_data_call_count": 0
+        },
+        "runtime": {
+          "started_at": "2026-09-15T14:30:01Z",
+          "completed_at": "2026-09-15T14:30:02Z",
+          "duration_ms": 1000,
+          "token_usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "total_tokens": null
+          }
+        },
+        "audit": {
+          "format_version": "1.1",
+          "redaction_policy_version": "qt-audit-redaction-v1",
+          "redaction_policy_sha256": "sha256:f09271b924a3707a1aaefc5d5ffdc4d083a6495f2e39614296539badf79a7946",
+          "artifacts": [
+            {
+              "sequence": 0,
+              "interaction_id": "sha256:c24e18076ac1bf213c28fe9c5ccf5f41b48fe6ee78aaa0f12e89d5456bd8187f",
+              "node_name": "sidecar",
+              "kind": "engine_manifest",
+              "media_type": "application/json",
+              "encoding": "utf-8",
+              "content": "{\"commit\":\"be952b8eccb49720509af544c6675233bc1f10d0\",\"engine_name\":\"tradingagents\",\"manifest_version\":\"1.0\",\"package_version\":\"0.4.0\",\"repository\":\"https://github.com/asassn/QuantTrade-TradingAgents\",\"runtime_sha256\":\"sha256:e37876ade62a9fc21bbba6c9cc375dcae379193ac158fc99b096b6c742b7853c\"}",
+              "byte_length": 291,
+              "content_sha256": "sha256:aa742d42a6780fab962073bcb0af2f8e5114d16b1399f78d28b23686dca92757",
+              "redaction_status": "none",
+              "artifact_id": "sha256:e3526f9661647ac7b4a2f951bf72f9d9e0266b0c23938f22b86db2dc4a9ebc57"
+            },
+            {
+              "sequence": 1,
+              "interaction_id": "sha256:c24e18076ac1bf213c28fe9c5ccf5f41b48fe6ee78aaa0f12e89d5456bd8187f",
+              "node_name": "sidecar",
+              "kind": "runtime_manifest",
+              "media_type": "application/json",
+              "encoding": "utf-8",
+              "content": "{\"architecture\":\"arm64\",\"canonicalization_implementation\":{\"name\":\"rfc8785\",\"version\":\"0.1.4\"},\"distributions\":[{\"name\":\"jsonschema\",\"version\":\"4.23.0\"},{\"name\":\"rfc8785\",\"version\":\"0.1.4\"},{\"name\":\"tradingagents\",\"version\":\"0.4.0\"}],\"manifest_version\":\"1.0\",\"platform\":\"darwin\",\"python_implementation\":\"CPython\",\"python_version\":\"3.11.9\",\"schema_implementation\":{\"name\":\"jsonschema\",\"version\":\"4.23.0\"},\"shim_version\":\"qt-ta-mock-v1\"}",
+              "byte_length": 435,
+              "content_sha256": "sha256:e37876ade62a9fc21bbba6c9cc375dcae379193ac158fc99b096b6c742b7853c",
+              "redaction_status": "none",
+              "artifact_id": "sha256:83c9bec83985835942702ba945691f33b8cd4e8db23c5fb13c25d4f8441be38d"
+            },
+            {
+              "sequence": 2,
+              "interaction_id": "sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178",
+              "node_name": "portfolio_manager",
+              "kind": "prompt_template",
+              "media_type": "application/json",
+              "encoding": "utf-8",
+              "content": "{\"artifact_version\":\"1.0\",\"bound_tools\":[],\"messages\":[{\"content\":\"Use only frozen evidence for {{symbol}}.\",\"role\":\"system\"},{\"content\":\"{{evidence}}\",\"role\":\"user\"}],\"node_name\":\"portfolio_manager\",\"structured_response_schemas\":[],\"template_id\":\"qt-frozen-analysis\",\"template_version\":\"1.0\"}",
+              "byte_length": 293,
+              "content_sha256": "sha256:cbc016fabea8d006451336eeba2eb9d96c38158e81b7a43686dd7b51de1063e4",
+              "redaction_status": "none",
+              "artifact_id": "sha256:7e38d53b153aeea41be36706078b8b8a54f4ae96b40e7ac607a238f78477a219"
+            },
+            {
+              "sequence": 3,
+              "interaction_id": "sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178",
+              "node_name": "portfolio_manager",
+              "kind": "rendered_prompt",
+              "media_type": "application/json",
+              "encoding": "utf-8",
+              "content": "{\"artifact_version\":\"1.0\",\"bound_tools\":[],\"messages\":[{\"content\":\"Use only frozen evidence for QCLS.\",\"role\":\"system\"},{\"content\":\"[ev-news-1] Frozen news is balanced; social evidence is omitted.\",\"role\":\"user\"}],\"node_name\":\"portfolio_manager\",\"structured_response_schemas\":[]}",
+              "byte_length": 279,
+              "content_sha256": "sha256:e7b5602e489b44002d588c0ce8b4c5f4e8d5deecb893cdee9f644a4fb8130ab7",
+              "redaction_status": "none",
+              "artifact_id": "sha256:dd6716fbf2e6ce5b24ff2fd8c16152595274660a0c237a2c68b18359ae0c2f5d"
+            },
+            {
+              "sequence": 4,
+              "interaction_id": "sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178",
+              "node_name": "portfolio_manager",
+              "kind": "tool_input",
+              "media_type": "application/json",
+              "encoding": "utf-8",
+              "content": "{\"arguments\":{},\"tool_name\":\"get_frozen_news_evidence\"}",
+              "byte_length": 55,
+              "content_sha256": "sha256:c9121bb7671dc789dd2a3b737519bb41b28a96355e1adb7056b965674915e00e",
+              "redaction_status": "none",
+              "artifact_id": "sha256:a6612a8a3acc3350822def802a6528aa0e00bb6eb57500db87a3828e5c777742"
+            },
+            {
+              "sequence": 5,
+              "interaction_id": "sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178",
+              "node_name": "portfolio_manager",
+              "kind": "tool_output",
+              "media_type": "application/json",
+              "encoding": "utf-8",
+              "content": "{\"evidence_refs\":[\"ev-news-1\",\"ev-social-omission\"],\"text\":\"Frozen news is balanced; social evidence is omitted.\"}",
+              "byte_length": 114,
+              "content_sha256": "sha256:dee8063da344f4638ab7da9361c994d3bcf72648d706d44fbc565cb511b9ee8a",
+              "redaction_status": "none",
+              "artifact_id": "sha256:fa52c5a52c67048179f80e8ad966d0b45eea9e0b3e44b79c207789b4505653d0"
+            },
+            {
+              "sequence": 6,
+              "interaction_id": "sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178",
+              "node_name": "portfolio_manager",
+              "kind": "model_response",
+              "media_type": "application/json",
+              "encoding": "utf-8",
+              "content": "{\"content\":\"Rating: Hold. Frozen news is balanced; social evidence is omitted.\",\"role\":\"assistant\",\"tool_calls\":[]}",
+              "byte_length": 115,
+              "content_sha256": "sha256:de0da4b8cb340b3b620e856822204ba8d5a603840f229a33bffdd2fa2420180e",
+              "redaction_status": "none",
+              "artifact_id": "sha256:735f7260bf50aa700448221465f748fc9f5da4fbc9b3117d0eae0e1b42798c45"
+            },
+            {
+              "sequence": 7,
+              "interaction_id": "sha256:cc0fb532479064da58beda262dc8e4b9c4d6d8dc7f1acb1bcf2be9484203979a",
+              "node_name": "portfolio_manager",
+              "kind": "prompt_template",
+              "media_type": "application/json",
+              "encoding": "utf-8",
+              "content": "{\"artifact_version\":\"1.0\",\"bound_tools\":[],\"messages\":[{\"content\":\"Use only frozen evidence for {{symbol}}.\",\"role\":\"system\"},{\"content\":\"{{evidence}}\",\"role\":\"user\"}],\"node_name\":\"portfolio_manager\",\"structured_response_schemas\":[],\"template_id\":\"qt-frozen-analysis\",\"template_version\":\"1.0\"}",
+              "byte_length": 293,
+              "content_sha256": "sha256:cbc016fabea8d006451336eeba2eb9d96c38158e81b7a43686dd7b51de1063e4",
+              "redaction_status": "none",
+              "artifact_id": "sha256:0236905ad884de2f513442b42ec5ff85b7eae73c67e331d2c58dbbf941cd26fd"
+            },
+            {
+              "sequence": 8,
+              "interaction_id": "sha256:cc0fb532479064da58beda262dc8e4b9c4d6d8dc7f1acb1bcf2be9484203979a",
+              "node_name": "portfolio_manager",
+              "kind": "rendered_prompt",
+              "media_type": "application/json",
+              "encoding": "utf-8",
+              "content": "{\"artifact_version\":\"1.0\",\"bound_tools\":[],\"messages\":[{\"content\":\"Use only frozen evidence for QCLS.\",\"role\":\"system\"},{\"content\":\"[ev-news-1] Frozen news is balanced; social evidence is omitted.\",\"role\":\"user\"}],\"node_name\":\"portfolio_manager\",\"structured_response_schemas\":[]}",
+              "byte_length": 279,
+              "content_sha256": "sha256:e7b5602e489b44002d588c0ce8b4c5f4e8d5deecb893cdee9f644a4fb8130ab7",
+              "redaction_status": "none",
+              "artifact_id": "sha256:8f9878a246ff84d819c0429808c515ac65a4537412036ef0f021668298732928"
+            },
+            {
+              "sequence": 9,
+              "interaction_id": "sha256:cc0fb532479064da58beda262dc8e4b9c4d6d8dc7f1acb1bcf2be9484203979a",
+              "node_name": "portfolio_manager",
+              "kind": "tool_input",
+              "media_type": "application/json",
+              "encoding": "utf-8",
+              "content": "{\"arguments\":{},\"tool_name\":\"get_frozen_news_evidence\"}",
+              "byte_length": 55,
+              "content_sha256": "sha256:c9121bb7671dc789dd2a3b737519bb41b28a96355e1adb7056b965674915e00e",
+              "redaction_status": "none",
+              "artifact_id": "sha256:02b5bf56b0f8cd6684ffb4635c00e449c0e625d277979e5bc8366b662c4defbf"
+            },
+            {
+              "sequence": 10,
+              "interaction_id": "sha256:cc0fb532479064da58beda262dc8e4b9c4d6d8dc7f1acb1bcf2be9484203979a",
+              "node_name": "portfolio_manager",
+              "kind": "tool_output",
+              "media_type": "application/json",
+              "encoding": "utf-8",
+              "content": "{\"evidence_refs\":[\"ev-news-1\",\"ev-social-omission\"],\"text\":\"Frozen news is balanced; social evidence is omitted.\"}",
+              "byte_length": 114,
+              "content_sha256": "sha256:dee8063da344f4638ab7da9361c994d3bcf72648d706d44fbc565cb511b9ee8a",
+              "redaction_status": "none",
+              "artifact_id": "sha256:3f30ecf86a5cf6c0718ca7f851d53dd03a204f10d548c036aa0981af0697f4ae"
+            },
+            {
+              "sequence": 11,
+              "interaction_id": "sha256:cc0fb532479064da58beda262dc8e4b9c4d6d8dc7f1acb1bcf2be9484203979a",
+              "node_name": "portfolio_manager",
+              "kind": "model_response",
+              "media_type": "application/json",
+              "encoding": "utf-8",
+              "content": "{\"content\":\"Rating: Hold. Frozen news is balanced; social evidence is omitted.\",\"role\":\"assistant\",\"tool_calls\":[]}",
+              "byte_length": 115,
+              "content_sha256": "sha256:de0da4b8cb340b3b620e856822204ba8d5a603840f229a33bffdd2fa2420180e",
+              "redaction_status": "none",
+              "artifact_id": "sha256:1935c720a5bc24f529bba05386524af37e6ea49a04cb9e4a2e24324831c64878"
+            }
+          ]
+        },
+        "error": null,
+        "integrity": {
+          "response_sha256": "sha256:4f24636a7eded13c714151c2e001713b9a491c1bf07fde9a34e35c68bfc3b029"
+        }
+      },
+      "excluded_json_pointers": [
+        "/integrity/response_sha256"
+      ],
+      "expected_canonical_utf8": "{\"advisory\":{\"evidence_refs\":[\"ev-news-1\",\"ev-social-omission\"],\"execution_permitted\":false,\"final_narrative\":\"Rating: Hold. Frozen news is balanced; social evidence is omitted.\",\"rating\":\"Hold\",\"reports\":{\"portfolio_decision\":\"Rating: Hold. Frozen news is balanced; social evidence is omitted.\",\"sentiment_report\":\"Social evidence is omitted; frozen news is balanced.\"},\"risk_commentary\":\"Commentary only; deterministic risk remains authoritative.\",\"trade_authorization\":false,\"warnings\":[\"SOCIAL_EVIDENCE_OMITTED\"]},\"attempt\":{\"attempt_id\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"attempt_number\":1},\"audit\":{\"artifacts\":[{\"artifact_id\":\"sha256:e3526f9661647ac7b4a2f951bf72f9d9e0266b0c23938f22b86db2dc4a9ebc57\",\"byte_length\":291,\"content\":\"{\\\"commit\\\":\\\"be952b8eccb49720509af544c6675233bc1f10d0\\\",\\\"engine_name\\\":\\\"tradingagents\\\",\\\"manifest_version\\\":\\\"1.0\\\",\\\"package_version\\\":\\\"0.4.0\\\",\\\"repository\\\":\\\"https://github.com/asassn/QuantTrade-TradingAgents\\\",\\\"runtime_sha256\\\":\\\"sha256:e37876ade62a9fc21bbba6c9cc375dcae379193ac158fc99b096b6c742b7853c\\\"}\",\"content_sha256\":\"sha256:aa742d42a6780fab962073bcb0af2f8e5114d16b1399f78d28b23686dca92757\",\"encoding\":\"utf-8\",\"interaction_id\":\"sha256:c24e18076ac1bf213c28fe9c5ccf5f41b48fe6ee78aaa0f12e89d5456bd8187f\",\"kind\":\"engine_manifest\",\"media_type\":\"application/json\",\"node_name\":\"sidecar\",\"redaction_status\":\"none\",\"sequence\":0},{\"artifact_id\":\"sha256:83c9bec83985835942702ba945691f33b8cd4e8db23c5fb13c25d4f8441be38d\",\"byte_length\":435,\"content\":\"{\\\"architecture\\\":\\\"arm64\\\",\\\"canonicalization_implementation\\\":{\\\"name\\\":\\\"rfc8785\\\",\\\"version\\\":\\\"0.1.4\\\"},\\\"distributions\\\":[{\\\"name\\\":\\\"jsonschema\\\",\\\"version\\\":\\\"4.23.0\\\"},{\\\"name\\\":\\\"rfc8785\\\",\\\"version\\\":\\\"0.1.4\\\"},{\\\"name\\\":\\\"tradingagents\\\",\\\"version\\\":\\\"0.4.0\\\"}],\\\"manifest_version\\\":\\\"1.0\\\",\\\"platform\\\":\\\"darwin\\\",\\\"python_implementation\\\":\\\"CPython\\\",\\\"python_version\\\":\\\"3.11.9\\\",\\\"schema_implementation\\\":{\\\"name\\\":\\\"jsonschema\\\",\\\"version\\\":\\\"4.23.0\\\"},\\\"shim_version\\\":\\\"qt-ta-mock-v1\\\"}\",\"content_sha256\":\"sha256:e37876ade62a9fc21bbba6c9cc375dcae379193ac158fc99b096b6c742b7853c\",\"encoding\":\"utf-8\",\"interaction_id\":\"sha256:c24e18076ac1bf213c28fe9c5ccf5f41b48fe6ee78aaa0f12e89d5456bd8187f\",\"kind\":\"runtime_manifest\",\"media_type\":\"application/json\",\"node_name\":\"sidecar\",\"redaction_status\":\"none\",\"sequence\":1},{\"artifact_id\":\"sha256:7e38d53b153aeea41be36706078b8b8a54f4ae96b40e7ac607a238f78477a219\",\"byte_length\":293,\"content\":\"{\\\"artifact_version\\\":\\\"1.0\\\",\\\"bound_tools\\\":[],\\\"messages\\\":[{\\\"content\\\":\\\"Use only frozen evidence for {{symbol}}.\\\",\\\"role\\\":\\\"system\\\"},{\\\"content\\\":\\\"{{evidence}}\\\",\\\"role\\\":\\\"user\\\"}],\\\"node_name\\\":\\\"portfolio_manager\\\",\\\"structured_response_schemas\\\":[],\\\"template_id\\\":\\\"qt-frozen-analysis\\\",\\\"template_version\\\":\\\"1.0\\\"}\",\"content_sha256\":\"sha256:cbc016fabea8d006451336eeba2eb9d96c38158e81b7a43686dd7b51de1063e4\",\"encoding\":\"utf-8\",\"interaction_id\":\"sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178\",\"kind\":\"prompt_template\",\"media_type\":\"application/json\",\"node_name\":\"portfolio_manager\",\"redaction_status\":\"none\",\"sequence\":2},{\"artifact_id\":\"sha256:dd6716fbf2e6ce5b24ff2fd8c16152595274660a0c237a2c68b18359ae0c2f5d\",\"byte_length\":279,\"content\":\"{\\\"artifact_version\\\":\\\"1.0\\\",\\\"bound_tools\\\":[],\\\"messages\\\":[{\\\"content\\\":\\\"Use only frozen evidence for QCLS.\\\",\\\"role\\\":\\\"system\\\"},{\\\"content\\\":\\\"[ev-news-1] Frozen news is balanced; social evidence is omitted.\\\",\\\"role\\\":\\\"user\\\"}],\\\"node_name\\\":\\\"portfolio_manager\\\",\\\"structured_response_schemas\\\":[]}\",\"content_sha256\":\"sha256:e7b5602e489b44002d588c0ce8b4c5f4e8d5deecb893cdee9f644a4fb8130ab7\",\"encoding\":\"utf-8\",\"interaction_id\":\"sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178\",\"kind\":\"rendered_prompt\",\"media_type\":\"application/json\",\"node_name\":\"portfolio_manager\",\"redaction_status\":\"none\",\"sequence\":3},{\"artifact_id\":\"sha256:a6612a8a3acc3350822def802a6528aa0e00bb6eb57500db87a3828e5c777742\",\"byte_length\":55,\"content\":\"{\\\"arguments\\\":{},\\\"tool_name\\\":\\\"get_frozen_news_evidence\\\"}\",\"content_sha256\":\"sha256:c9121bb7671dc789dd2a3b737519bb41b28a96355e1adb7056b965674915e00e\",\"encoding\":\"utf-8\",\"interaction_id\":\"sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178\",\"kind\":\"tool_input\",\"media_type\":\"application/json\",\"node_name\":\"portfolio_manager\",\"redaction_status\":\"none\",\"sequence\":4},{\"artifact_id\":\"sha256:fa52c5a52c67048179f80e8ad966d0b45eea9e0b3e44b79c207789b4505653d0\",\"byte_length\":114,\"content\":\"{\\\"evidence_refs\\\":[\\\"ev-news-1\\\",\\\"ev-social-omission\\\"],\\\"text\\\":\\\"Frozen news is balanced; social evidence is omitted.\\\"}\",\"content_sha256\":\"sha256:dee8063da344f4638ab7da9361c994d3bcf72648d706d44fbc565cb511b9ee8a\",\"encoding\":\"utf-8\",\"interaction_id\":\"sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178\",\"kind\":\"tool_output\",\"media_type\":\"application/json\",\"node_name\":\"portfolio_manager\",\"redaction_status\":\"none\",\"sequence\":5},{\"artifact_id\":\"sha256:735f7260bf50aa700448221465f748fc9f5da4fbc9b3117d0eae0e1b42798c45\",\"byte_length\":115,\"content\":\"{\\\"content\\\":\\\"Rating: Hold. Frozen news is balanced; social evidence is omitted.\\\",\\\"role\\\":\\\"assistant\\\",\\\"tool_calls\\\":[]}\",\"content_sha256\":\"sha256:de0da4b8cb340b3b620e856822204ba8d5a603840f229a33bffdd2fa2420180e\",\"encoding\":\"utf-8\",\"interaction_id\":\"sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178\",\"kind\":\"model_response\",\"media_type\":\"application/json\",\"node_name\":\"portfolio_manager\",\"redaction_status\":\"none\",\"sequence\":6},{\"artifact_id\":\"sha256:0236905ad884de2f513442b42ec5ff85b7eae73c67e331d2c58dbbf941cd26fd\",\"byte_length\":293,\"content\":\"{\\\"artifact_version\\\":\\\"1.0\\\",\\\"bound_tools\\\":[],\\\"messages\\\":[{\\\"content\\\":\\\"Use only frozen evidence for {{symbol}}.\\\",\\\"role\\\":\\\"system\\\"},{\\\"content\\\":\\\"{{evidence}}\\\",\\\"role\\\":\\\"user\\\"}],\\\"node_name\\\":\\\"portfolio_manager\\\",\\\"structured_response_schemas\\\":[],\\\"template_id\\\":\\\"qt-frozen-analysis\\\",\\\"template_version\\\":\\\"1.0\\\"}\",\"content_sha256\":\"sha256:cbc016fabea8d006451336eeba2eb9d96c38158e81b7a43686dd7b51de1063e4\",\"encoding\":\"utf-8\",\"interaction_id\":\"sha256:cc0fb532479064da58beda262dc8e4b9c4d6d8dc7f1acb1bcf2be9484203979a\",\"kind\":\"prompt_template\",\"media_type\":\"application/json\",\"node_name\":\"portfolio_manager\",\"redaction_status\":\"none\",\"sequence\":7},{\"artifact_id\":\"sha256:8f9878a246ff84d819c0429808c515ac65a4537412036ef0f021668298732928\",\"byte_length\":279,\"content\":\"{\\\"artifact_version\\\":\\\"1.0\\\",\\\"bound_tools\\\":[],\\\"messages\\\":[{\\\"content\\\":\\\"Use only frozen evidence for QCLS.\\\",\\\"role\\\":\\\"system\\\"},{\\\"content\\\":\\\"[ev-news-1] Frozen news is balanced; social evidence is omitted.\\\",\\\"role\\\":\\\"user\\\"}],\\\"node_name\\\":\\\"portfolio_manager\\\",\\\"structured_response_schemas\\\":[]}\",\"content_sha256\":\"sha256:e7b5602e489b44002d588c0ce8b4c5f4e8d5deecb893cdee9f644a4fb8130ab7\",\"encoding\":\"utf-8\",\"interaction_id\":\"sha256:cc0fb532479064da58beda262dc8e4b9c4d6d8dc7f1acb1bcf2be9484203979a\",\"kind\":\"rendered_prompt\",\"media_type\":\"application/json\",\"node_name\":\"portfolio_manager\",\"redaction_status\":\"none\",\"sequence\":8},{\"artifact_id\":\"sha256:02b5bf56b0f8cd6684ffb4635c00e449c0e625d277979e5bc8366b662c4defbf\",\"byte_length\":55,\"content\":\"{\\\"arguments\\\":{},\\\"tool_name\\\":\\\"get_frozen_news_evidence\\\"}\",\"content_sha256\":\"sha256:c9121bb7671dc789dd2a3b737519bb41b28a96355e1adb7056b965674915e00e\",\"encoding\":\"utf-8\",\"interaction_id\":\"sha256:cc0fb532479064da58beda262dc8e4b9c4d6d8dc7f1acb1bcf2be9484203979a\",\"kind\":\"tool_input\",\"media_type\":\"application/json\",\"node_name\":\"portfolio_manager\",\"redaction_status\":\"none\",\"sequence\":9},{\"artifact_id\":\"sha256:3f30ecf86a5cf6c0718ca7f851d53dd03a204f10d548c036aa0981af0697f4ae\",\"byte_length\":114,\"content\":\"{\\\"evidence_refs\\\":[\\\"ev-news-1\\\",\\\"ev-social-omission\\\"],\\\"text\\\":\\\"Frozen news is balanced; social evidence is omitted.\\\"}\",\"content_sha256\":\"sha256:dee8063da344f4638ab7da9361c994d3bcf72648d706d44fbc565cb511b9ee8a\",\"encoding\":\"utf-8\",\"interaction_id\":\"sha256:cc0fb532479064da58beda262dc8e4b9c4d6d8dc7f1acb1bcf2be9484203979a\",\"kind\":\"tool_output\",\"media_type\":\"application/json\",\"node_name\":\"portfolio_manager\",\"redaction_status\":\"none\",\"sequence\":10},{\"artifact_id\":\"sha256:1935c720a5bc24f529bba05386524af37e6ea49a04cb9e4a2e24324831c64878\",\"byte_length\":115,\"content\":\"{\\\"content\\\":\\\"Rating: Hold. Frozen news is balanced; social evidence is omitted.\\\",\\\"role\\\":\\\"assistant\\\",\\\"tool_calls\\\":[]}\",\"content_sha256\":\"sha256:de0da4b8cb340b3b620e856822204ba8d5a603840f229a33bffdd2fa2420180e\",\"encoding\":\"utf-8\",\"interaction_id\":\"sha256:cc0fb532479064da58beda262dc8e4b9c4d6d8dc7f1acb1bcf2be9484203979a\",\"kind\":\"model_response\",\"media_type\":\"application/json\",\"node_name\":\"portfolio_manager\",\"redaction_status\":\"none\",\"sequence\":11}],\"format_version\":\"1.1\",\"redaction_policy_sha256\":\"sha256:f09271b924a3707a1aaefc5d5ffdc4d083a6495f2e39614296539badf79a7946\",\"redaction_policy_version\":\"qt-audit-redaction-v1\"},\"error\":null,\"evidence_bundle_id\":\"sha256:f3095139a229320ae5af530c83e7ccbb7fc130f483a8e852d6930c37cb1f6f01\",\"integrity\":{},\"logical_run_id\":\"sha256:d61bfd8318ab4b86be233438012ec0576e3827a35a3dca1b396cdf36f9c70252\",\"protocol_version\":\"1.2\",\"provenance\":{\"analysis_policy_sha256\":\"sha256:b14529c40c6508e44d395a78a405f513be674f7b6c88ae5eccfeb16bfb7314c4\",\"engine\":{\"build_manifest_sha256\":\"sha256:aa742d42a6780fab962073bcb0af2f8e5114d16b1399f78d28b23686dca92757\",\"commit\":\"be952b8eccb49720509af544c6675233bc1f10d0\",\"engine_name\":\"tradingagents\",\"package_version\":\"0.4.0\",\"repository\":\"https://github.com/asassn/QuantTrade-TradingAgents\",\"runtime_sha256\":\"sha256:e37876ade62a9fc21bbba6c9cc375dcae379193ac158fc99b096b6c742b7853c\"},\"evidence_policy_sha256\":\"sha256:8217fcc702856f2ac525f04c3999ee2c26952b77f198bae6a3f43c11f954d8a1\",\"external_data_call_count\":0,\"model\":{\"configuration_sha256\":\"sha256:ec4da760e51011f346c494e7fdcc8c0632949e59b9d60f8a68f30677422be01a\",\"model_role_bindings\":{\"deep\":\"authoritative_model\",\"quick\":\"authoritative_model\"},\"model_topology\":\"single\",\"provider\":\"mock\",\"provider_fingerprint\":null,\"requested_model\":\"qt-scripted-v1\",\"resolved_model\":\"qt-scripted-v1\"},\"prompt_bundle_sha256\":\"sha256:0da618efe0605aba20636f93f97947a4ff94d33e62eb72f97610048ed9695abf\",\"prompt_records\":[{\"interaction_id\":\"sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178\",\"node_name\":\"portfolio_manager\",\"rendered_prompt_artifact_id\":\"sha256:dd6716fbf2e6ce5b24ff2fd8c16152595274660a0c237a2c68b18359ae0c2f5d\",\"template_artifact_id\":\"sha256:7e38d53b153aeea41be36706078b8b8a54f4ae96b40e7ac607a238f78477a219\",\"visible_response_artifact_id\":\"sha256:735f7260bf50aa700448221465f748fc9f5da4fbc9b3117d0eae0e1b42798c45\"},{\"interaction_id\":\"sha256:cc0fb532479064da58beda262dc8e4b9c4d6d8dc7f1acb1bcf2be9484203979a\",\"node_name\":\"portfolio_manager\",\"rendered_prompt_artifact_id\":\"sha256:8f9878a246ff84d819c0429808c515ac65a4537412036ef0f021668298732928\",\"template_artifact_id\":\"sha256:0236905ad884de2f513442b42ec5ff85b7eae73c67e331d2c58dbbf941cd26fd\",\"visible_response_artifact_id\":\"sha256:1935c720a5bc24f529bba05386524af37e6ea49a04cb9e4a2e24324831c64878\"}],\"tool_calls\":[{\"data_plane\":\"frozen_evidence\",\"evidence_refs\":[\"ev-news-1\",\"ev-social-omission\"],\"input_artifact_id\":\"sha256:a6612a8a3acc3350822def802a6528aa0e00bb6eb57500db87a3828e5c777742\",\"interaction_id\":\"sha256:ba4a0c86c379ef7cf2de4ed86af66ec0669674a8d85fcd36dcaec27c5997b178\",\"output_artifact_id\":\"sha256:fa52c5a52c67048179f80e8ad966d0b45eea9e0b3e44b79c207789b4505653d0\",\"tool_name\":\"get_frozen_news_evidence\"},{\"data_plane\":\"frozen_evidence\",\"evidence_refs\":[\"ev-news-1\",\"ev-social-omission\"],\"input_artifact_id\":\"sha256:02b5bf56b0f8cd6684ffb4635c00e449c0e625d277979e5bc8366b662c4defbf\",\"interaction_id\":\"sha256:cc0fb532479064da58beda262dc8e4b9c4d6d8dc7f1acb1bcf2be9484203979a\",\"output_artifact_id\":\"sha256:3f30ecf86a5cf6c0718ca7f851d53dd03a204f10d548c036aa0981af0697f4ae\",\"tool_name\":\"get_frozen_news_evidence\"}]},\"request_id\":\"request-1\",\"request_sha256\":\"sha256:e7311c4fb648b4bd0d85176aabbfb999d5bed529330969bb7720c9344142aaa0\",\"runtime\":{\"completed_at\":\"2026-09-15T14:30:02Z\",\"duration_ms\":1000,\"started_at\":\"2026-09-15T14:30:01Z\",\"token_usage\":{\"input_tokens\":null,\"output_tokens\":null,\"total_tokens\":null}},\"status\":\"COMPLETED\"}",
+      "expected_byte_length": 12219,
+      "expected_sha256": "sha256:4f24636a7eded13c714151c2e001713b9a491c1bf07fde9a34e35c68bfc3b029"
+    }
+  ]
+}

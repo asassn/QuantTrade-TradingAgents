@@ -82,3 +82,21 @@ interaction, and node context; `content_sha256` covers only exact transferred by
 and may repeat. `max_context_bytes` is enforced independently for every canonical
 `RenderedPromptV1`; wrapper metadata and cumulative interaction bytes are excluded.
 This package validates the boundary but invokes no model or execution lifecycle.
+
+## Stage 2B frozen evidence and isolation
+
+`FrozenEvidencePlane` accepts only a fully validated Protocol 1.2 request plus
+the pinned evidence-policy and prompt-bundle definitions. It preserves the exact
+QuantTrade candidate identity and stores the bundle/items as immutable canonical
+bytes. Analyst-specific tools take an empty arguments object: they cannot accept
+a ticker, remap an instrument, widen a date range, or request fresher data. Tool
+results contain only authorized frozen evidence and retain bundle ID, cutoff,
+source lineage, omission records, and evidence references.
+
+`QUANTTRADE_MODE_POLICY` fixes external data, identity lookup, memory, checkpoints,
+report writes, broker access, and execution to false. `quanttrade_isolation()` is
+a reversible defense-in-depth boundary for the future single-threaded one-shot
+runner. After imports and setup, it blocks outbound socket/DNS operations,
+subprocess escape paths, and filesystem mutation while permitting reads needed by
+loaded code and package resources. Deployment-level sandboxing remains required;
+this Python boundary is not represented as an OS security sandbox.

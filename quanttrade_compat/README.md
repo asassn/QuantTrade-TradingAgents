@@ -100,3 +100,11 @@ runner. After imports and setup, it blocks outbound socket/DNS operations,
 subprocess escape paths, and filesystem mutation while permitting reads needed by
 loaded code and package resources. Deployment-level sandboxing remains required;
 this Python boundary is not represented as an OS security sandbox.
+
+Stage 2C adds only two opt-in seams to upstream code. `GraphSetup` accepts partial
+analyst-factory overrides for already-known analyst keys; omitted overrides use
+the original factories unchanged and unknown graph keys fail at construction.
+Setting `TRADINGAGENTS_DISABLE_DOTENV=1` before importing `tradingagents` skips
+both dotenv searches. The variable is opt-in: when absent or false, existing CLI
+and library dotenv behavior remains unchanged. The future one-shot runner, not
+this package initializer, owns setting the flag before graph imports.

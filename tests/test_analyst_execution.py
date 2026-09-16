@@ -4,11 +4,45 @@ from tradingagents.graph.analyst_execution import (
     AnalystWallTimeTracker,
     build_analyst_execution_plan,
     get_initial_analyst_node,
+    merge_analyst_factories,
     sync_analyst_tracker_from_chunk,
 )
 
 
 class AnalystExecutionPlanTests(unittest.TestCase):
+    def test_default_analyst_factories_are_unchanged(self):
+        def market():
+            return "market"
+
+        def news():
+            return "news"
+
+        defaults = {"market": market, "news": news}
+
+        merged = merge_analyst_factories(defaults)
+
+        self.assertIs(merged["market"], market)
+        self.assertIs(merged["news"], news)
+        self.assertEqual(defaults, {"market": market, "news": news})
+
+    def test_partial_analyst_factory_override_is_explicit(self):
+        defaults = {"market": lambda: "default-market", "news": lambda: "default-news"}
+
+        def frozen_market():
+            return "frozen-market"
+
+        merged = merge_analyst_factories(defaults, {"market": frozen_market})
+
+        self.assertIs(merged["market"], frozen_market)
+        self.assertEqual(merged["news"](), "default-news")
+
+    def test_rejects_unknown_or_noncallable_factory_overrides(self):
+        defaults = {"market": lambda: "market"}
+        with self.assertRaises(ValueError):
+            merge_analyst_factories(defaults, {"other": lambda: "other"})
+        with self.assertRaises(TypeError):
+            merge_analyst_factories(defaults, {"market": None})
+
     def test_build_plan_preserves_selected_order(self):
         plan = build_analyst_execution_plan(["news", "market"])
 

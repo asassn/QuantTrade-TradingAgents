@@ -1,4 +1,4 @@
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from time import monotonic
 
@@ -51,6 +51,28 @@ ANALYST_NODE_SPECS: dict[str, AnalystNodeSpec] = {
         report_key="fundamentals_report",
     ),
 }
+
+
+def merge_analyst_factories(
+    defaults: Mapping[str, Callable],
+    overrides: Mapping[str, Callable] | None = None,
+) -> dict[str, Callable]:
+    """Return default factories with explicit, callable analyst overrides.
+
+    The default path returns the same factory objects. Overrides may replace a
+    subset of known analyst keys but cannot add graph nodes or non-callables.
+    """
+    merged = dict(defaults)
+    if overrides is None:
+        return merged
+    unknown = set(overrides) - set(defaults)
+    if unknown:
+        raise ValueError(f"unknown analyst factory keys: {sorted(unknown)}")
+    invalid = [key for key, factory in overrides.items() if not callable(factory)]
+    if invalid:
+        raise TypeError(f"analyst factories must be callable: {sorted(invalid)}")
+    merged.update(overrides)
+    return merged
 
 
 def build_analyst_execution_plan(

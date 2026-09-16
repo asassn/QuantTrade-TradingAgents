@@ -1,5 +1,6 @@
 # TradingAgents/graph/setup.py
 
+from collections.abc import Callable, Mapping
 from typing import Any
 
 from langgraph.graph import END, START, StateGraph
@@ -22,7 +23,7 @@ from tradingagents.agents import (
 )
 from tradingagents.agents.utils.agent_states import AgentState
 
-from .analyst_execution import build_analyst_execution_plan
+from .analyst_execution import build_analyst_execution_plan, merge_analyst_factories
 from .conditional_logic import ConditionalLogic
 
 # Every target a shared conditional router can return. Each edge driven by the
@@ -51,16 +52,16 @@ class GraphSetup:
         deep_thinking_llm: Any,
         tool_nodes: dict[str, ToolNode],
         conditional_logic: ConditionalLogic,
+        analyst_factories: Mapping[str, Callable] | None = None,
     ):
         """Initialize with required components."""
         self.quick_thinking_llm = quick_thinking_llm
         self.deep_thinking_llm = deep_thinking_llm
         self.tool_nodes = tool_nodes
         self.conditional_logic = conditional_logic
+        self.analyst_factory_overrides = analyst_factories
 
-    def setup_graph(
-        self, selected_analysts=("market", "social", "news", "fundamentals")
-    ):
+    def setup_graph(self, selected_analysts=("market", "social", "news", "fundamentals")):
         """Set up and compile the agent workflow graph.
 
         Args:
@@ -72,12 +73,15 @@ class GraphSetup:
         """
         plan = build_analyst_execution_plan(selected_analysts)
 
-        analyst_factories = {
-            "market": lambda: create_market_analyst(self.quick_thinking_llm),
-            "social": lambda: create_sentiment_analyst(self.quick_thinking_llm),
-            "news": lambda: create_news_analyst(self.quick_thinking_llm),
-            "fundamentals": lambda: create_fundamentals_analyst(self.quick_thinking_llm),
-        }
+        analyst_factories = merge_analyst_factories(
+            {
+                "market": lambda: create_market_analyst(self.quick_thinking_llm),
+                "social": lambda: create_sentiment_analyst(self.quick_thinking_llm),
+                "news": lambda: create_news_analyst(self.quick_thinking_llm),
+                "fundamentals": lambda: create_fundamentals_analyst(self.quick_thinking_llm),
+            },
+            self.analyst_factory_overrides,
+        )
 
         # Create researcher and manager nodes
         bull_researcher_node = create_bull_researcher(self.quick_thinking_llm)

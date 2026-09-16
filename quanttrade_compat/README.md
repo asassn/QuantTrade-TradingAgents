@@ -137,3 +137,10 @@ and redaction policy `qt-audit-redaction-v1` at
 Unsupported or mismatched policy/build/runtime identities fail closed to
 `INCOMPATIBLE`/`REVIEW`; context overflow fails to `REVIEW`. All responses keep
 trade authorization and execution permission false.
+
+Stage 2F hardening covers the maximum protocol round settings, audit-count
+overflow, forbidden capability imports, environment/credential non-transfer,
+the installed one-shot entry point, the unchanged normal CLI entry point, all
+Protocol 1.2 vectors, and the complete upstream test suite. Audit overflow never
+truncates into a purported completion: it returns `REVIEW` with
+`AUDIT_LIMIT_EXCEEDED` and preserves the non-authorizing boundary.

@@ -142,9 +142,13 @@ def run_mock_graph(
 
     previous_language = get_config().get("output_language", "English")
     set_config({"output_language": policy["output_language"]})
+    recursion_limit = max(
+        100,
+        20 + 3 * len(selected) + 2 * policy["max_debate_rounds"] + 3 * policy["max_risk_rounds"],
+    )
     try:
         with quanttrade_isolation():
-            final_state = graph.invoke(state, config={"recursion_limit": 100})
+            final_state = graph.invoke(state, config={"recursion_limit": recursion_limit})
     finally:
         set_config({"output_language": previous_language})
 

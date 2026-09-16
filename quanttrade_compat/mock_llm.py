@@ -15,8 +15,8 @@ from tradingagents.agents.schemas import (
     TraderProposal,
 )
 
-from .audit import AuditCapture
-from .canonical import canonical_bytes, hash_json
+from .audit import AuditCapture, schema_reference
+from .canonical import canonical_bytes
 from .errors import ContractError
 
 
@@ -68,14 +68,6 @@ def _node_from_messages(messages: list[dict]) -> str:
     raise ContractError("Unrecognized mock-model node", "PROTOCOL_VIOLATION")
 
 
-def _schema_reference(schema: type) -> dict:
-    schema_document = schema.model_json_schema()
-    return {
-        "schema_id": f"{schema.__module__}.{schema.__name__}",
-        "schema_sha256": hash_json(schema_document),
-    }
-
-
 @dataclass
 class _StructuredMock:
     parent: DeterministicMockLLM
@@ -87,7 +79,7 @@ class _StructuredMock:
         pending = self.parent.audit.begin(
             node_name=node_name,
             messages=messages,
-            structured_response_schemas=[_schema_reference(self.schema)],
+            structured_response_schemas=[schema_reference(self.schema)],
         )
         result = self.parent.structured_result(self.schema)
         visible = canonical_bytes(result.model_dump(mode="json")).decode("utf-8")

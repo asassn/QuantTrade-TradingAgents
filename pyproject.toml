@@ -51,6 +51,7 @@ bedrock = [
 
 [project.scripts]
 tradingagents = "cli.main:app"
+quanttrade-advisory = "quanttrade_compat.runner:main"
 
 [tool.setuptools.packages.find]
 include = ["tradingagents*", "cli*", "quanttrade_compat*"]

@@ -12,7 +12,40 @@ from .canonical import (
     interaction_id,
     sha256_bytes,
 )
+from .errors import ContractError
 from .validation import validate_context_limit, validate_definition
+
+_MAX_ARTIFACTS = 256
+_MAX_ARTIFACT_BYTES = 262144
+_MAX_TOTAL_ARTIFACT_BYTES = 8388608
+
+
+def schema_reference(schema: type) -> dict:
+    return {
+        "schema_id": f"{schema.__module__}.{schema.__name__}",
+        "schema_sha256": hash_json(schema.model_json_schema()),
+    }
+
+
+def prompt_template_definition(
+    node_name: str,
+    roles: list[str],
+    *,
+    bound_tools: list[dict] | None = None,
+    structured_response_schemas: list[dict] | None = None,
+) -> dict:
+    return {
+        "artifact_version": "1.0",
+        "template_id": f"quanttrade-{node_name}",
+        "template_version": "1.0",
+        "node_name": node_name,
+        "messages": [
+            {"role": role, "content": f"{{{{message_{index}_content}}}}"}
+            for index, role in enumerate(roles)
+        ],
+        "bound_tools": copy.deepcopy(bound_tools or []),
+        "structured_response_schemas": copy.deepcopy(structured_response_schemas or []),
+    }
 
 
 @dataclass(frozen=True)
@@ -75,18 +108,12 @@ class AuditCapture:
             node_name,
             invocation_index,
         )
-        template = {
-            "artifact_version": "1.0",
-            "template_id": f"quanttrade-{node_name}",
-            "template_version": "1.0",
-            "node_name": node_name,
-            "messages": [
-                {"role": message["role"], "content": f"{{{{message_{index}_content}}}}"}
-                for index, message in enumerate(messages)
-            ],
-            "bound_tools": bound_tools,
-            "structured_response_schemas": structured_response_schemas,
-        }
+        template = prompt_template_definition(
+            node_name,
+            [message["role"] for message in messages],
+            bound_tools=bound_tools,
+            structured_response_schemas=structured_response_schemas,
+        )
         validate_definition(template, "promptTemplateDefinition")
         return PendingInteraction(current_interaction_id, node_name, rendered, template)
 
@@ -155,6 +182,13 @@ class AuditCapture:
 
     def _append_artifact(self, pending: PendingInteraction, kind: str, payload: dict) -> dict:
         content_bytes = canonical_bytes(payload)
+        if (
+            len(self._artifacts) >= _MAX_ARTIFACTS
+            or len(content_bytes) > _MAX_ARTIFACT_BYTES
+            or sum(artifact["byte_length"] for artifact in self._artifacts) + len(content_bytes)
+            > _MAX_TOTAL_ARTIFACT_BYTES
+        ):
+            raise ContractError("AUDIT_LIMIT_EXCEEDED", "REVIEW")
         artifact = {
             "sequence": len(self._artifacts),
             "interaction_id": pending.interaction_id,
@@ -172,6 +206,23 @@ class AuditCapture:
         artifact["_payload"] = copy.deepcopy(payload)
         self._artifacts.append(artifact)
         return artifact
+
+    def append_metadata(self, kind: str, payload: dict) -> None:
+        """Capture trusted manifest content before graph execution."""
+        definitions = {
+            "engine_manifest": "engineBuildManifest",
+            "runtime_manifest": "runtimeManifest",
+        }
+        if kind not in definitions:
+            raise ValueError("unsupported metadata artifact kind")
+        validate_definition(payload, definitions[kind])
+        pending = PendingInteraction(
+            interaction_id=interaction_id(self.logical_run_id, "sidecar", 0),
+            node_name="sidecar",
+            rendered_prompt={},
+            template={},
+        )
+        self._append_artifact(pending, kind, payload)
 
     def wire_artifacts(self) -> tuple[dict, ...]:
         return tuple(

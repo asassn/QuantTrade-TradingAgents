@@ -177,6 +177,20 @@ class FrozenEvidencePlane:
         ),
     }
 
+    @classmethod
+    def tool_definition(cls, analyst):
+        require(analyst in cls._TOOL_SPECS, "Unknown frozen analyst", "INCOMPATIBLE")
+        name, description = cls._TOOL_SPECS[analyst]
+        return {
+            "name": name,
+            "description": description,
+            "parameters": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": False,
+            },
+        }
+
     def __init__(self, request, *, evidence_policy, prompt_bundle):
         self._store = FrozenEvidenceStore(
             request,

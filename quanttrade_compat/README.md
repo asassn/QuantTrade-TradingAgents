@@ -117,3 +117,23 @@ Analyst factories read only `FrozenEvidencePlane`; one deterministic mock model
 serves both quick/deep roles and records protocol-shaped visible prompt, tool,
 and response artifacts. The module performs no real LLM or provider call and is
 not imported by the dependency-light `quanttrade_compat` package initializer.
+
+Stage 2E installs the `quanttrade-advisory` one-shot entry point. It reads one
+Protocol 1.2 request from stdin and writes exactly one canonical response to
+stdout; uncorrelatable framing exits nonzero with empty stdout. Diagnostics use
+stderr only. The runner sets the dedicated dotenv opt-out before importing any
+TradingAgents module and requires read-only deployment metadata paths in
+`QUANTTRADE_ENGINE_BUILD_MANIFEST_PATH` and
+`QUANTTRADE_RUNTIME_MANIFEST_PATH`. Those manifests are deployment inputs, not
+source-tree files, so the build manifest can attest the source commit without a
+self-referential commit.
+
+The mock runner supports evidence policy `qt-frozen-evidence-v1` at
+`sha256:8217fcc702856f2ac525f04c3999ee2c26952b77f198bae6a3f43c11f954d8a1`,
+prompt bundle `qt-ta-mock-graph-v1` at
+`sha256:1007064e60e34053136f39d357e2b04df193bb6333113835fdaa538aafecb3d4`,
+and redaction policy `qt-audit-redaction-v1` at
+`sha256:f09271b924a3707a1aaefc5d5ffdc4d083a6495f2e39614296539badf79a7946`.
+Unsupported or mismatched policy/build/runtime identities fail closed to
+`INCOMPATIBLE`/`REVIEW`; context overflow fails to `REVIEW`. All responses keep
+trade authorization and execution permission false.

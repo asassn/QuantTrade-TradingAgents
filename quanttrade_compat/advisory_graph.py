@@ -89,7 +89,14 @@ def _unexpected_tool_node(_state):
     raise ContractError("Unexpected dynamic tool loop", "POLICY_VIOLATION")
 
 
-def run_mock_graph(request: dict, *, evidence_policy: dict, prompt_bundle: dict) -> MockGraphResult:
+def run_mock_graph(
+    request: dict,
+    *,
+    evidence_policy: dict,
+    prompt_bundle: dict,
+    audit: AuditCapture | None = None,
+    metadata_artifacts: tuple[tuple[str, dict], ...] = (),
+) -> MockGraphResult:
     """Run existing upstream decision nodes with no providers, persistence, or credentials."""
     plane = FrozenEvidencePlane(
         request,
@@ -98,11 +105,14 @@ def run_mock_graph(request: dict, *, evidence_policy: dict, prompt_bundle: dict)
     )
     policy = request["analysis_policy"]
     selected = list(policy["selected_analysts"])
-    audit = AuditCapture(
-        request_sha256=plane.request_sha256,
-        logical_run_id=plane.logical_run_id,
-        max_context_bytes=policy["max_context_bytes"],
-    )
+    if audit is None:
+        audit = AuditCapture(
+            request_sha256=plane.request_sha256,
+            logical_run_id=plane.logical_run_id,
+            max_context_bytes=policy["max_context_bytes"],
+        )
+    for kind, payload in metadata_artifacts:
+        audit.append_metadata(kind, payload)
     llm = DeterministicMockLLM(audit)
     analyst_factories = {
         _ANALYST_KEYS[analyst]: _analyst_factory(analyst, plane, llm) for analyst in selected

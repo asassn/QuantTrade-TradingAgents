@@ -108,3 +108,12 @@ Setting `TRADINGAGENTS_DISABLE_DOTENV=1` before importing `tradingagents` skips
 both dotenv searches. The variable is opt-in: when absent or false, existing CLI
 and library dotenv behavior remains unchanged. The future one-shot runner, not
 this package initializer, owns setting the flag before graph imports.
+
+Stage 2D adds `quanttrade_compat.advisory_graph.run_mock_graph`. It compiles the
+existing upstream debate, research-manager, trader, risk-debate, and portfolio-
+manager nodes directly, deliberately bypassing `TradingAgentsGraph` and its
+provider, identity lookup, memory, checkpoint, and report-writing lifecycle.
+Analyst factories read only `FrozenEvidencePlane`; one deterministic mock model
+serves both quick/deep roles and records protocol-shaped visible prompt, tool,
+and response artifacts. The module performs no real LLM or provider call and is
+not imported by the dependency-light `quanttrade_compat` package initializer.

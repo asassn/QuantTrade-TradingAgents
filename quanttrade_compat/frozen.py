@@ -194,6 +194,14 @@ class FrozenEvidencePlane:
         return self._store.instrument
 
     @property
+    def request_sha256(self):
+        return self._store.request_sha256
+
+    @property
+    def logical_run_id(self):
+        return self._store.logical_run_id
+
+    @property
     def policy(self):
         return QUANTTRADE_MODE_POLICY
 

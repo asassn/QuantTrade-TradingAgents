@@ -190,6 +190,24 @@ python -m cli.main     # alternative: run directly from source
 ```
 You will see a screen where you can select your desired tickers, analysis date, LLM provider, research depth, and more. Your previous run's answers come back as the defaults, so pressing Enter accepts them. The `TRADINGAGENTS_*` variables in `.env` still skip their step entirely.
 
+### Offline calibration dossier verification
+
+Verify an exported Aegis calibration decision dossier locally:
+
+```bash
+python -m tradingagents.platform.verify_calibration_dossier aegis-calibration-decision-dossier.json
+```
+
+Add `--json` for a machine-readable report. Exit code `0` indicates a valid
+dossier, `1` indicates an integrity failure, and `2` indicates an input error.
+
+The calibration dossier CI gate runs the verifier against synthetic known-good
+and altered dossiers. It requires exit codes `0` and `1`, respectively. After
+both checks pass, the workflow records the commit SHA, workflow run ID, Git
+ref, and SHA-256 hashes of both dossiers and reports in
+`calibration-dossier-attestation.json`. GitHub Actions retains the evidence
+bundle for 30 days.
+
 ### Markets and tickers
 
 TradingAgents works with any market Yahoo Finance covers, using the exchange-suffixed ticker. Company identity and the alpha benchmark resolve automatically per market.
